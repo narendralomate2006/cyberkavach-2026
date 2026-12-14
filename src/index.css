@@ -1,0 +1,291 @@
+@import '@fontsource/anton/400.css';
+@import '@fontsource/russo-one/400.css';
+@import '@fontsource/rubik-glitch/400.css';
+@import '@fontsource/barlow-semi-condensed/400.css';
+@import '@fontsource/barlow-semi-condensed/600.css';
+@import '@fontsource/barlow-semi-condensed/700.css';
+@import '@fontsource/noto-sans-jp/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import 'tailwindcss';
+
+:root {
+  --bg: #050608;
+  --surface: #0b0f14;
+  --surface-elevated: #10161e;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  /* Core Neon Palette */
+  --neon-cyan: #00f0ff;
+  --neon-magenta: #ff2e88;
+  --neon-yellow: #fcee0a;
+  --neon-purple: #c77dff;
+  --neon-red: #ff4d6d;
+  --glyph-green: #0cff0e;
+
+  /* Yellow Dawn Key-Art Palette */
+  --dawn-sky: #eee702;
+  --teal-far: #17465a;
+  --teal-mid: #0e2d3f;
+  --teal-near: #06141c;
+  --dawn-window: #f29a2e;
+
+  --text-primary: #eef2f6;
+  --text-muted: #a6b4c4;
+  --sign-color: #00f0ff;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    overflow-x: clip;
+    font-size: 1rem; /* 16px mobile, 17-18px desktop */
+    line-height: 1.5;
+  }
+
+  @media (min-width: 1024px) {
+    body {
+      font-size: 1.0625rem; /* 17px */
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Anton', 'Russo One', system-ui, sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  .font-cyber {
+    font-family: 'Russo One', 'Anton', system-ui, sans-serif;
+  }
+
+  .font-glitch {
+    font-family: 'Rubik Glitch', 'Russo One', system-ui, sans-serif;
+  }
+
+  .font-jp {
+    font-family: 'Noto Sans JP', system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono-hud {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.75rem; /* minimum 12px */
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--neon-cyan);
+    outline-offset: 3px;
+  }
+}
+
+/* Three Panel Types (Section 7): plate, slab, hud */
+.panel-plate {
+  background-color: #0b0f14;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.panel-slab,
+.chamfer-panel {
+  background-color: #0b0f14;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+
+.panel-hud {
+  background-color: rgba(5, 6, 8, 0.78);
+  border: 1px solid rgba(0, 240, 255, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.chamfer-btn {
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+
+/* Hazard stripe divider */
+.hazard-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #fcee0a 0px,
+    #fcee0a 10px,
+    #0b0f14 10px,
+    #0b0f14 20px
+  );
+}
+
+/* David spine circuit divider motif */
+.spine-divider {
+  position: relative;
+  height: 12px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 77, 109, 0.4) 18%,
+    rgba(12, 255, 14, 0.45) 50%,
+    rgba(255, 77, 109, 0.4) 82%,
+    transparent 100%
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0px,
+    #000 18px,
+    transparent 18px,
+    transparent 24px
+  );
+}
+
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #050608;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff4d6d 0%, #0cff0e 50%, #00f0ff 100%);
+}
+
+/* Slice hover effect (Style B: 3 horizontal bands jitter with cyan/magenta split) */
+@keyframes sliceBandTop {
+  0%, 100% { transform: translateX(0); }
+  40% { transform: translateX(-8px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes sliceBandMid {
+  0%, 100% { transform: translateX(0); }
+  40% { transform: translateX(10px); }
+  75% { transform: translateX(-5px); }
+}
+.slice-hover-wrap:hover .slice-band-top {
+  animation: sliceBandTop 0.28s steps(2, end);
+}
+.slice-hover-wrap:hover .slice-band-mid {
+  animation: sliceBandMid 0.28s steps(2, end);
+}
+
+/* Spray drip idle animation (Style C) */
+@keyframes sprayDrip {
+  0%, 100% { transform: scaleY(0.85); opacity: 0.85; }
+  50% { transform: scaleY(1.18); opacity: 1; }
+}
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.fx-spray-drip {
+  transform-origin: top center;
+  animation: sprayDrip 3.2s ease-in-out infinite;
+}
+
+/* Spine pulse on David's jacket */
+@keyframes spinePulse {
+  0%, 100% { opacity: 0.28; filter: blur(10px); }
+  50% { opacity: 0.68; filter: blur(14px); }
+}
+.fx-spine-pulse {
+  animation: spinePulse 2.8s ease-in-out infinite;
+}
+
+/* Film burn halftone wipe */
+@keyframes filmBurnSlide {
+  0% { transform: translateX(-115%) skewX(-14deg); }
+  48% { transform: translateX(0%) skewX(-14deg); }
+  100% { transform: translateX(115%) skewX(-14deg); }
+}
+.fx-film-burn {
+  animation: filmBurnSlide 0.85s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+/* Character breathing & fog */
+@keyframes characterBreathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
+}
+@keyframes fogDrift {
+  0%, 100% { transform: translateX(-3%); }
+  50% { transform: translateX(3%); }
+}
+@keyframes rainStreak {
+  0% { transform: translateY(-100px); opacity: 0; }
+  20% { opacity: 0.4; }
+  80% { opacity: 0.4; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
+
+.fx-character-breathe {
+  transform-origin: bottom center;
+  animation: characterBreathe 3.5s ease-in-out infinite;
+}
+.fx-fog-drift {
+  animation: fogDrift 11s ease-in-out infinite;
+}
+.fx-rain-streak {
+  animation: rainStreak 1.3s linear infinite;
+}
+
+.cyberpsychosis-mode body {
+  filter: hue-rotate(28deg) saturate(1.22);
+  transition: filter 250ms ease;
+}
+
+/* Pause FX & Reduced Motion disable all animated/parallax decoration */
+[data-fx-paused='true'] .fx-animated,
+[data-fx-paused='true'] .fx-character-breathe,
+[data-fx-paused='true'] .fx-fog-drift,
+[data-fx-paused='true'] .fx-rain-streak,
+[data-fx-paused='true'] .fx-spine-pulse,
+[data-fx-paused='true'] .fx-spray-drip,
+[data-fx-paused='true'] .hud-scanlines {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-animated,
+  .fx-character-breathe,
+  .fx-fog-drift,
+  .fx-rain-streak,
+  .fx-spine-pulse,
+  .fx-spray-drip {
+    animation: none !important;
+    transition: none !important;
+  }
+}
