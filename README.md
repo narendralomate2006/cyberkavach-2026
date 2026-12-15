@@ -26,7 +26,7 @@ npm run build    # production TypeScript check + Vite bundle
 Per `2-fill-in/event-details-TEMPLATE.md`:
 - **Confirmed Organizer**: OWASP Student Chapter, PCCOE Pune
 - **Confirmed Venue**: Pimpri Chinchwad College of Engineering (PCCOE), Pune
-- **Confirmed Contact Email**: `narendralomate2@gmail.com`
+- **Confirmed Contact Email**: `owasp@pccoepune.org`
 - **Confirmed Main Portal**: Unstop hackathon registration link (`src/data/config.ts`)
 - **Confirmed Instagram**: `@pccoe_owasp`
 

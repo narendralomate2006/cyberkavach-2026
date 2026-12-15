@@ -1,20 +1,20 @@
 import React from 'react';
-import { Instagram, Mail, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
-import { isTodo } from '../data/helpers';
+import { SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { useAppState } from '../context/AppStateContext';
+import { EmailActions } from './EmailActions';
 
 const QUICK_LINKS = [
   { label: 'Opener', target: 'opener' },
   { label: 'Briefing', target: 'briefing' },
   { label: 'Night City', target: 'night-city' },
   { label: 'Schedule & Jack-In', target: 'timeline' },
-  { label: 'Sponsors & FAQ', target: 'crew' },
+  { label: 'Sponsors & Contact', target: 'crew' },
 ];
 
 export const Footer: React.FC = () => {
   const { scrollToSection } = useAppState();
-  const hasInstagram = Boolean(SITE_CONFIG.socials.instagram && !isTodo(SITE_CONFIG.socials.instagram));
 
   return (
     <footer className="relative z-20 border-t border-white/15 bg-[#050608] text-[#A6B4C4]">
@@ -69,33 +69,30 @@ export const Footer: React.FC = () => {
           </ul>
         </div>
 
-        {/* Socials & Contact */}
+        {/* Channels + Email (mailto + Copy + Gmail Compose) */}
         <div className="space-y-3">
           <h2 className="font-heading text-sm uppercase tracking-widest text-white">
-            Active Channels
+            Join the Network
           </h2>
-          <div className="flex flex-wrap gap-2.5">
-            {hasInstagram && (
+          <div className="flex flex-wrap gap-2">
+            {SOCIAL_ONLY_CHANNELS.map((ch) => (
               <a
-                href={SITE_CONFIG.socials.instagram}
+                key={ch.id}
+                href={ch.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="chamfer-btn inline-flex items-center gap-2 px-4 py-2.5 border border-[#FF2E88]/60 bg-[#0B0F14] text-white hover:bg-[#FF2E88]/15 text-sm min-h-[44px] transition-colors"
+                aria-label={`${ch.name} — ${ch.description}`}
+                title={`${ch.name}: ${ch.description}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/20 bg-[#0B0F14] hover:border-[#00F0FF] text-xs font-mono-hud text-white transition-colors min-h-[38px]"
               >
-                <Instagram className="w-4 h-4 text-[#FF2E88]" aria-hidden="true" />
-                <span>Instagram</span>
-                <ExternalLink className="w-3.5 h-3.5 text-[#A6B4C4]" aria-hidden="true" />
+                <span style={{ color: ch.accentHex }}>{ch.shortName}</span>
+                <ExternalLink className="w-3 h-3 text-[#A6B4C4]" aria-hidden="true" />
               </a>
-            )}
-
-            <a
-              href={`mailto:${SITE_CONFIG.contactEmail}`}
-              className="chamfer-btn inline-flex items-center gap-2 px-4 py-2.5 border border-[#00F0FF]/50 bg-[#0B0F14] text-white hover:bg-[#00F0FF]/15 text-sm min-h-[44px] transition-colors"
-            >
-              <Mail className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
-              <span>{SITE_CONFIG.contactEmail}</span>
-            </a>
+            ))}
           </div>
+
+          <EmailActions compact />
+
           <p className="font-mono-hud text-xs text-[#A6B4C4]">
             Press <kbd className="px-1.5 py-0.5 bg-[#0B0F14] border border-white/20 text-[#00F0FF]">Ctrl+K</kbd> or{' '}
             <kbd className="px-1.5 py-0.5 bg-[#0B0F14] border border-white/20 text-[#00F0FF]">`</kbd> for terminal shell.

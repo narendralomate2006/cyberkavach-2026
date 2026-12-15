@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { AppStateProvider } from './context/AppStateContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -11,7 +11,32 @@ import { CrewAndContact } from './scenes/CrewAndContact';
 import { JackInTerminal } from './components/JackInTerminal';
 import { GlobalPolish } from './components/GlobalPolish';
 
+const DevSharpness = import.meta.env.DEV
+  ? React.lazy(() => import('./dev/DevSharpness'))
+  : null;
+
 export const App: React.FC = () => {
+  const [isDevSharpness, setIsDevSharpness] = useState(
+    () => import.meta.env.DEV && window.location.hash === '#/dev/sharpness'
+  );
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const onHash = () => setIsDevSharpness(window.location.hash === '#/dev/sharpness');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  if (import.meta.env.DEV && isDevSharpness && DevSharpness) {
+    return (
+      <AppStateProvider>
+        <Suspense fallback={<div className="min-h-screen bg-[#050608]" />}>
+          <DevSharpness />
+        </Suspense>
+      </AppStateProvider>
+    );
+  }
+
   return (
     <AppStateProvider>
       <GlobalPolish />

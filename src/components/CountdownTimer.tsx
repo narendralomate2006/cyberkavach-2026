@@ -25,9 +25,9 @@ function computeIstCountdown(): CountdownParts {
   const diff = Math.max(0, startMs - nowMs);
   const totalSec = Math.floor(diff / 1000);
   const days = Math.floor(totalSec / 86400);
-  const hours = Math.floor((totalSec % 86400) / 3600);
-  const minutes = Math.floor((totalSec % 3600) / 60);
-  const seconds = totalSec % 60;
+  const hours = Math.max(0, Math.min(23, Math.floor((totalSec % 86400) / 3600)));
+  const minutes = Math.max(0, Math.min(59, Math.floor((totalSec % 3600) / 60)));
+  const seconds = Math.max(0, Math.min(59, totalSec % 60));
 
   return { state: 'upcoming', days, hours, minutes, seconds };
 }

@@ -11,6 +11,8 @@ export interface CharacterAsset {
   masterPng: string;
   accentHex: string;
   aspectRatio: number; // width / height approximate
+  width: number;
+  height: number;
 }
 
 export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAsset> = {
@@ -20,11 +22,13 @@ export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAss
     handle: 'SANDEVISTAN_01',
     role: 'Edge Runner • Campus & School Lead',
     eventSlug: 'college-session',
-    desktopWebp: './assets/characters/processed/david-1600.webp',
-    mobileWebp: './assets/characters/processed/david-600.webp',
-    masterPng: './assets/characters/processed/david-master.png',
+    desktopWebp: './assets/characters/sharp/david-sharp-1600.webp',
+    mobileWebp: './assets/characters/sharp/david-sharp-600.webp',
+    masterPng: './assets/characters/sharp/david-sharp-master.png',
     accentHex: '#FCEE0A',
-    aspectRatio: 0.68,
+    aspectRatio: 941 / 1600,
+    width: 941,
+    height: 1600,
   },
   lucy: {
     id: 'lucy',
@@ -32,11 +36,13 @@ export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAss
     handle: 'NETRUNNER_NULL',
     role: 'Deep-Dive Netrunner • QuestCon CTF & Linux',
     eventSlug: 'questcon-ctf',
-    desktopWebp: './assets/characters/processed/lucy-1600.webp',
-    mobileWebp: './assets/characters/processed/lucy-600.webp',
-    masterPng: './assets/characters/processed/lucy-master.png',
+    desktopWebp: './assets/characters/sharp/lucy-sharp-1600.webp',
+    mobileWebp: './assets/characters/sharp/lucy-sharp-600.webp',
+    masterPng: './assets/characters/sharp/lucy-sharp-master.png',
     accentHex: '#00F0FF',
-    aspectRatio: 0.68,
+    aspectRatio: 782 / 1600,
+    width: 782,
+    height: 1600,
   },
   rebecca: {
     id: 'rebecca',
@@ -44,11 +50,13 @@ export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAss
     handle: 'TRIGGER_LOCK',
     role: 'Breach Specialist • Escape Room & Got Talent',
     eventSlug: 'escape-room',
-    desktopWebp: './assets/characters/processed/rebecca-1600.webp',
-    mobileWebp: './assets/characters/processed/rebecca-600.webp',
-    masterPng: './assets/characters/processed/rebecca-master.png',
+    desktopWebp: './assets/characters/sharp/rebecca-sharp-1600.webp',
+    mobileWebp: './assets/characters/sharp/rebecca-sharp-600.webp',
+    masterPng: './assets/characters/sharp/rebecca-sharp-master.png',
     accentHex: '#FF2E88',
-    aspectRatio: 0.68,
+    aspectRatio: 847 / 1600,
+    width: 847,
+    height: 1600,
   },
   maine: {
     id: 'maine',
@@ -56,11 +64,13 @@ export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAss
     handle: 'SIGNAL_BOSS',
     role: 'Crew Captain • Inauguration & Speaker Tower',
     eventSlug: 'speaker-session',
-    desktopWebp: './assets/characters/processed/maine-1600.webp',
-    mobileWebp: './assets/characters/processed/maine-600.webp',
-    masterPng: './assets/characters/processed/maine-master.png',
+    desktopWebp: './assets/characters/sharp/maine-sharp-1600.webp',
+    mobileWebp: './assets/characters/sharp/maine-sharp-600.webp',
+    masterPng: './assets/characters/sharp/maine-sharp-master.png',
     accentHex: '#F29A2E',
-    aspectRatio: 0.68,
+    aspectRatio: 922 / 1600,
+    width: 922,
+    height: 1600,
   },
 };
 

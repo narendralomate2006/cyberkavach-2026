@@ -19,7 +19,7 @@ export const COORDINATORS: Coordinator[] = [
     name: 'TODO_COORDINATOR_1_NAME',
     role: 'TODO_COORDINATOR_1_ROLE',
     phone: 'TODO_COORDINATOR_1_PHONE',
-    email: 'narendralomate2@gmail.com',
+    email: 'owasp@pccoepune.org',
     photo: 'TODO_COORDINATOR_1_PHOTO',
   },
   {

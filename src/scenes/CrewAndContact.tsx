@@ -2,15 +2,16 @@ import React, { useState } from 'react';
 import {
   ChevronDown,
   ExternalLink,
-  Instagram,
-  Mail,
   MapPin,
+  Radio,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
+import { CONTACT_EMAIL, GMAIL_COMPOSE_URL, SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { isTodo } from '../data/helpers';
 import { CyberHeading } from '../components/CyberpunkTitle';
+import { EmailActions } from '../components/EmailActions';
 import { MagneticButton } from '../utils/motionHelpers';
 
 const SPONSOR_TIERS = ['Title Partner', 'Gold Sponsor', 'Silver Sponsor', 'Community Partner'];
@@ -36,9 +37,6 @@ const FAQ_ITEMS = [
 
 export const CrewAndContact: React.FC = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const hasInstagram = Boolean(
-    SITE_CONFIG.socials.instagram && !isTodo(SITE_CONFIG.socials.instagram)
-  );
   const hasBrochure = Boolean(
     SITE_CONFIG.sponsorshipBrochureUrl && !isTodo(SITE_CONFIG.sponsorshipBrochureUrl)
   );
@@ -86,11 +84,15 @@ export const CrewAndContact: React.FC = () => {
                 type="button"
                 cursorLabel="OPEN"
                 onClick={() => {
-                  window.location.href = `mailto:${SITE_CONFIG.contactEmail}?subject=CyberKavach%202026%20Sponsorship%20Inquiry`;
+                  window.open(
+                    `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent('CyberKavach 2026 Sponsorship Inquiry')}`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  );
                 }}
                 className="chamfer-btn w-full sm:w-auto lg:w-full px-5 py-3 bg-[#FCEE0A] hover:bg-[#fff34d] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[48px] inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_24px_rgba(252,238,10,0.3)]"
               >
-                <Mail className="w-4 h-4" aria-hidden="true" />
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
                 <span>PARTNER WITH US</span>
               </MagneticButton>
 
@@ -109,6 +111,43 @@ export const CrewAndContact: React.FC = () => {
           </div>
         </div>
 
+        {/* Join the Network Panel (channels.ts) */}
+        <div className="panel-plate p-6 space-y-4 border border-[#00F0FF]/30">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-mono-hud text-xs text-[#00F0FF] uppercase tracking-[0.2em]">
+              <Radio className="w-4 h-4" aria-hidden="true" />
+              <span>JOIN THE NETWORK</span>
+            </div>
+            <span className="font-mono-hud text-xs text-[#A6B4C4]">
+              {CONTACT_EMAIL}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {SOCIAL_ONLY_CHANNELS.map((ch) => (
+              <a
+                key={ch.id}
+                href={ch.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${ch.name} — ${ch.description}`}
+                className="panel-hud p-3.5 border border-white/15 hover:border-[#00F0FF] transition-colors flex flex-col justify-between gap-2 group"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-cyber text-sm uppercase" style={{ color: ch.accentHex }}>
+                    {ch.name}
+                  </span>
+                  <ExternalLink
+                    className="w-3.5 h-3.5 text-[#A6B4C4] group-hover:text-white shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+                <span className="text-xs font-mono-hud text-[#EEF2F6]">{ch.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Bottom 2-Column Grid: Venue & Comms + FAQ Accordion */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Venue & Organiser Comms */}
@@ -122,7 +161,7 @@ export const CrewAndContact: React.FC = () => {
               {SITE_CONFIG.organiser}
             </CyberHeading>
 
-            <div className="space-y-3 text-sm sm:text-base text-[#EEF2F6]">
+            <div className="space-y-4 text-sm sm:text-base text-[#EEF2F6]">
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-[#FCEE0A] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
@@ -133,30 +172,10 @@ export const CrewAndContact: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <Mail className="w-5 h-5 text-[#00F0FF] shrink-0" aria-hidden="true" />
-                <a
-                  href={`mailto:${SITE_CONFIG.contactEmail}`}
-                  className="hover:text-[#00F0FF] underline-offset-4 hover:underline transition-colors"
-                >
-                  {SITE_CONFIG.contactEmail}
-                </a>
-              </div>
+              <EmailActions />
             </div>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
-              {hasInstagram && (
-                <a
-                  href={SITE_CONFIG.socials.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="chamfer-btn px-4 py-2.5 border border-[#FF2E88]/60 bg-[#050608] hover:bg-[#FF2E88]/15 text-white font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-2 transition-colors"
-                >
-                  <Instagram className="w-4 h-4 text-[#FF2E88]" aria-hidden="true" />
-                  <span>@pccoe_owasp</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#A6B4C4]" aria-hidden="true" />
-                </a>
-              )}
               <a
                 href={SITE_CONFIG.mainRegistrationUrl}
                 target="_blank"

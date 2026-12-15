@@ -17,6 +17,7 @@ import { getGoogleCalendarUrl } from '../utils/icsExport';
 import { CharacterLayer } from '../components/CharacterLayer';
 import { CyberHeading } from '../components/CyberpunkTitle';
 import { CyberStageBackdrop } from '../components/CyberStageBackdrop';
+import { EmailActions } from '../components/EmailActions';
 import { MagneticButton } from '../utils/motionHelpers';
 
 const DAY1_SLUGS = new Set([
@@ -114,11 +115,13 @@ const TimelineCard: React.FC<{
         </div>
       </div>
 
-      {/* Known schedule fields if populated */}
-      <div className="mt-3 flex flex-wrap gap-2 font-mono-hud text-xs text-[#A6B4C4]">
-        <span>{!isTodo(ev.timeIst) ? ev.timeIst : 'SLOT INCOMING'}</span>
-        {!isTodo(ev.venueHall) && <span>&middot; {ev.venueHall}</span>}
-      </div>
+      {/* Known schedule fields only (no SLOT INCOMING per row) */}
+      {(!isTodo(ev.timeIst) || !isTodo(ev.venueHall)) && (
+        <div className="mt-3 flex flex-wrap gap-2 font-mono-hud text-xs text-[#A6B4C4]">
+          {!isTodo(ev.timeIst) && <span>{ev.timeIst}</span>}
+          {!isTodo(ev.venueHall) && <span>&bull; {ev.venueHall}</span>}
+        </div>
+      )}
     </div>
   );
 };
@@ -275,6 +278,12 @@ export const TimelineAndJackIn: React.FC = () => {
               {activeDayBadge}
             </span>
           </div>
+
+          {EVENTS.some((ev) => isTodo(ev.timeIst) || isTodo(ev.venueHall)) && (
+            <div className="panel-hud px-4 py-2.5 border-l-4 border-[#FCEE0A] font-mono-hud text-xs text-[#EEF2F6]">
+              Exact IST clock slots and room halls are being finalized. Join WhatsApp Channel for schedule alerts.
+            </div>
+          )}
 
           <div className="relative pl-6 sm:pl-8 space-y-3 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-[#FCEE0A] before:via-[#00F0FF] before:to-[#FF2E88]">
             {EVENTS.map((ev) => {
@@ -436,11 +445,11 @@ export const TimelineAndJackIn: React.FC = () => {
               {renderWizardBody()}
             </div>
 
-            <div className="pt-6 mt-6 border-t border-white/15 font-mono-hud text-xs text-[#A6B4C4]">
-              Organised by {SITE_CONFIG.organiser} &middot; Need team help? Email{' '}
-              <a href={`mailto:${SITE_CONFIG.contactEmail}`} className="text-[#00F0FF] underline">
-                {SITE_CONFIG.contactEmail}
-              </a>
+            <div className="pt-6 mt-6 border-t border-white/15 space-y-2">
+              <div className="font-mono-hud text-xs text-[#A6B4C4]">
+                Organised by {SITE_CONFIG.organiser}
+              </div>
+              <EmailActions compact />
             </div>
           </div>
         </div>

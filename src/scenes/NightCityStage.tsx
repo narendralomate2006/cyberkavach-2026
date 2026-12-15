@@ -7,11 +7,13 @@ import {
   FileText,
   Map as MapIcon,
   MessageSquare,
+  Radio,
   X,
   Zap,
 } from 'lucide-react';
 import { EVENTS, type CyberEvent } from '../data/events';
 import { CHARACTER_ASSETS, type CharacterAsset } from '../data/assets';
+import { ACTIVE_CHANNELS, CONTACT_EMAIL, GMAIL_COMPOSE_URL, SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { SITE_CONFIG } from '../data/config';
 import { isTodo } from '../data/helpers';
 import { useAppState } from '../context/AppStateContext';
@@ -88,6 +90,8 @@ export const NightCityStage: React.FC = () => {
   const [briefingOpen, setBriefingOpen] = useState(false);
   const [slidingIn, setSlidingIn] = useState(false);
   const [cityCam, setCityCam] = useState<'1' | '2'>('1');
+  const [commsOpen, setCommsOpen] = useState(false);
+  const [followOpen, setFollowOpen] = useState(false);
 
   const stageRef = useRef<HTMLElement | null>(null);
   const touchStartX = useRef<number | null>(null);
@@ -195,9 +199,6 @@ export const NightCityStage: React.FC = () => {
 
   const knownFacts = getKnownFacts(activeEvent);
   const sparseBriefing = knownFacts.length < 3;
-  const hasInstagram = Boolean(
-    SITE_CONFIG.socials.instagram && !isTodo(SITE_CONFIG.socials.instagram)
-  );
   const isAlreadySelected = selectedEvents.includes(activeEvent.slug);
 
   const stageBgStyle: React.CSSProperties =
@@ -235,11 +236,13 @@ export const NightCityStage: React.FC = () => {
       <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <video
           ref={videoRef}
-          key={stageMode === 'map' ? `map-${cityCam}` : 'scene-city'}
+          key={stageMode === 'map' ? `map-${cityCam}` : `scene-${activeEvent.slug}`}
           src={
             stageMode === 'map'
               ? `./assets/city/nightcity-${cityCam}.mp4`
-              : './assets/city/nightcity-2.mp4'
+              : activeEvent.order % 2 === 0
+                ? './assets/city/nightcity-1.mp4'
+                : './assets/city/nightcity-2.mp4'
           }
           autoPlay={!fxPaused && !reducedMotion}
           muted
@@ -247,7 +250,7 @@ export const NightCityStage: React.FC = () => {
           playsInline
           preload="metadata"
           className={`w-full h-full object-cover scale-[1.14] origin-top-left transition-opacity duration-500 ${
-            stageMode === 'map' ? 'opacity-92' : 'opacity-25'
+            stageMode === 'map' ? 'opacity-92' : 'opacity-38'
           }`}
         />
         <div
@@ -260,9 +263,11 @@ export const NightCityStage: React.FC = () => {
           }}
         />
         {/* Clean corner telemetry plate masking any bottom-right source watermark */}
-        <div className="hidden md:block absolute right-3 bottom-10 px-2.5 py-1 bg-[#050608]/95 border border-white/15 font-mono-hud text-xs text-[#00F0FF] tracking-wider">
-          PCCOE &bull; 3D GRID
-        </div>
+        {stageMode === 'map' && (
+          <div className="hidden md:block absolute right-3 bottom-10 px-2.5 py-1 bg-[#050608]/95 border border-white/15 font-mono-hud text-xs text-[#00F0FF] tracking-wider">
+            PCCOE &bull; 3D GRID
+          </div>
+        )}
       </div>
 
       {/* Top Stage Telemetry Header */}
@@ -289,7 +294,6 @@ export const NightCityStage: React.FC = () => {
             <button
               type="button"
               onClick={returnToMap}
-              data-cursor-label="MAP"
               className="chamfer-btn px-3.5 py-2 border border-[#FCEE0A]/60 bg-[#050608]/85 hover:bg-[#FCEE0A] hover:text-[#050608] text-[#FCEE0A] font-mono-hud text-xs uppercase tracking-wider min-h-[40px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -444,9 +448,59 @@ export const NightCityStage: React.FC = () => {
         </div>
       )}
 
+      {/* Collapsible Left-Edge Comms Dock (Desktop) */}
+      <div className="hidden lg:flex items-center absolute left-0 top-1/2 -translate-y-1/2 z-40">
+        <button
+          type="button"
+          onClick={() => setCommsOpen((o) => !o)}
+          aria-expanded={commsOpen}
+          aria-label="Toggle chapter comms dock"
+          className="px-2 py-4 bg-[#050608]/92 border border-l-0 border-[#00F0FF]/55 text-[#00F0FF] hover:text-[#FCEE0A] font-mono-hud text-xs uppercase tracking-widest flex flex-col items-center gap-2 cursor-pointer shadow-lg"
+          style={{ writingMode: 'vertical-rl' }}
+        >
+          <Radio className="w-3.5 h-3.5 rotate-90" aria-hidden="true" />
+          <span>COMMS</span>
+        </button>
+
+        {commsOpen && (
+          <div className="panel-hud border-l-0 p-3 w-60 space-y-1.5 shadow-2xl">
+            <div className="font-mono-hud text-xs text-[#FCEE0A] uppercase tracking-wider pb-1 border-b border-white/15">
+              JOIN THE NETWORK
+            </div>
+            {SOCIAL_ONLY_CHANNELS.map((ch) => (
+              <a
+                key={ch.id}
+                href={ch.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${ch.name} — ${ch.description}`}
+                className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 border border-white/10 text-xs transition-colors"
+              >
+                <span className="font-semibold text-white" style={{ color: ch.accentHex }}>
+                  {ch.shortName}
+                </span>
+                <span className="font-mono-hud text-xs text-[#A6B4C4] truncate max-w-[115px]">
+                  {ch.description}
+                </span>
+              </a>
+            ))}
+            <a
+              href={GMAIL_COMPOSE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Compose email to ${CONTACT_EMAIL} in Gmail`}
+              className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 border border-[#FCEE0A]/35 text-xs transition-colors"
+            >
+              <span className="font-semibold text-[#FCEE0A]">Email</span>
+              <span className="font-mono-hud text-xs text-[#A6B4C4] truncate">{CONTACT_EMAIL}</span>
+            </a>
+          </div>
+        )}
+      </div>
+
       {/* ======================== STATE B: SINGLE EVENT SCENE ======================== */}
       {stageMode === 'scene' && (
-        <div className="relative z-10 flex-1 flex flex-col justify-between max-w-[1440px] w-full mx-auto px-4 sm:px-8 pb-4">
+        <div className="relative z-10 flex-1 flex flex-col justify-between max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:pl-14 pb-4">
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center py-2">
             {/* Left 45% (5 cols): Outlined Number + Cyberpunk Title + Fact Pills / Stamp + Actions */}
             <div className="lg:col-span-6 xl:col-span-5 space-y-4 z-20">
@@ -504,28 +558,76 @@ export const NightCityStage: React.FC = () => {
                 </div>
               )}
 
-              {/* Missing Data Rule (§8): Single bold stamp when < 3 fields known + Follow button */}
+              {/* Missing Data Rule (§8): Single bold stamp when < 3 fields known + Follow chooser */}
               {sparseBriefing && (
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="relative flex flex-wrap items-center gap-3 pt-1">
                   <span
                     className="inline-block px-3.5 py-1.5 bg-[#FCEE0A] text-[#050608] font-cyber text-sm uppercase tracking-wider shadow-[3px_3px_0_#FF2E88]"
                     style={{ transform: 'rotate(-2deg)' }}
                   >
                     BRIEFING INCOMING
                   </span>
-                  {hasInstagram && (
-                    <a
-                      href={SITE_CONFIG.socials.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/25 bg-[#0B0F14] hover:border-[#FF2E88] text-xs font-mono-hud uppercase tracking-wider text-[#EEF2F6] min-h-[40px] transition-colors"
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setFollowOpen((f) => !f)}
+                      aria-expanded={followOpen}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-white/25 bg-[#0B0F14] hover:border-[#25D366] text-xs font-mono-hud uppercase tracking-wider text-[#EEF2F6] min-h-[40px] cursor-pointer transition-colors"
                     >
                       <span>Follow for updates</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-[#FF2E88]" aria-hidden="true" />
-                    </a>
-                  )}
+                      <ExternalLink className="w-3.5 h-3.5 text-[#25D366]" aria-hidden="true" />
+                    </button>
+
+                    {followOpen && (
+                      <div className="absolute left-0 top-full mt-2 w-64 panel-plate border border-[#00F0FF]/50 p-2.5 z-50 space-y-1 shadow-2xl">
+                        <div className="font-mono-hud text-xs text-[#00F0FF] uppercase pb-1 border-b border-white/10">
+                          CHOOSE CHANNEL
+                        </div>
+                        {ACTIVE_CHANNELS.map((ch) => (
+                          <a
+                            key={ch.id}
+                            href={ch.isEmail ? GMAIL_COMPOSE_URL : ch.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${ch.name} — ${ch.description}`}
+                            onClick={() => setFollowOpen(false)}
+                            className="flex items-center justify-between px-2.5 py-1.5 hover:bg-white/10 text-xs transition-colors"
+                          >
+                            <span className="font-semibold" style={{ color: ch.accentHex }}>
+                              {ch.name}
+                            </span>
+                            <span className="font-mono-hud text-xs text-[#A6B4C4]">
+                              {ch.description}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
+
+              {/* Structured Left-Side Telemetry Strip */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 max-w-xl">
+                <div className="panel-hud px-3 py-2">
+                  <div className="font-mono-hud text-xs text-[#00F0FF]">SECTOR</div>
+                  <div className="font-semibold text-sm text-white truncate">
+                    {activeEvent.districtName}
+                  </div>
+                </div>
+                <div className="panel-hud px-3 py-2">
+                  <div className="font-mono-hud text-xs text-[#00F0FF]">GUIDE</div>
+                  <div className="font-semibold text-sm text-white truncate">
+                    {CHAR_LABELS[activeEvent.guideCharacter]}
+                  </div>
+                </div>
+                <div className="panel-hud px-3 py-2 col-span-2 sm:col-span-1">
+                  <div className="font-mono-hud text-xs text-[#00F0FF]">OPEN TO</div>
+                  <div className="font-semibold text-sm text-white truncate">
+                    {activeEvent.whoCanJoin}
+                  </div>
+                </div>
+              </div>
 
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
@@ -570,10 +672,10 @@ export const NightCityStage: React.FC = () => {
                 districtTag={activeEvent.districtName}
               />
 
-              {/* Atmospheric Glow Behind Character */}
+              {/* Atmospheric Glow Behind Character (<=15% opacity) */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-10 bottom-10 h-64 rounded-full blur-3xl opacity-30 pointer-events-none"
+                className="absolute inset-x-10 bottom-6 h-56 rounded-full blur-3xl opacity-15 pointer-events-none"
                 style={{
                   background: `radial-gradient(circle, ${activeEvent.accentHex} 0%, transparent 72%)`,
                 }}
@@ -624,32 +726,44 @@ export const NightCityStage: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom 9-Token Event Switcher Rail + Prev/Next */}
-          <div className="relative z-20 border-t border-white/15 bg-[#050608]/90 backdrop-blur-md px-3 py-2.5 flex items-center justify-between gap-2">
+          {/* Bottom 9-Token Event Switcher Rail: number + head on all, full name on active */}
+          <div className="relative z-20 border-t border-white/15 bg-[#050608]/90 backdrop-blur-md px-3 py-2.5 flex items-center justify-between gap-2 overflow-hidden">
             <button
               type="button"
               onClick={() => stepEvent(-1)}
               aria-label="Previous event"
-              className="p-2 border border-white/20 bg-[#0B0F14] text-white hover:border-[#00F0FF] min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+              className="p-2 border border-white/20 bg-[#0B0F14] text-white hover:border-[#00F0FF] min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <div className="flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
               {EVENTS.map((ev) => {
                 const isActive = ev.slug === activeEvent.slug;
+                const charAsset = getCharacterAsset(ev.guideCharacter);
                 return (
                   <button
                     key={ev.slug}
                     type="button"
+                    title={ev.title}
+                    aria-label={`0${ev.order} ${ev.title}`}
                     onClick={() => triggerWipeAndSelect(ev.slug, true)}
-                    className={`px-2 py-1.5 font-mono-hud text-xs uppercase tracking-tight border shrink-0 min-h-[38px] max-w-[134px] truncate transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 font-mono-hud text-xs uppercase tracking-wider border shrink-0 min-h-[40px] inline-flex items-center gap-2 transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#FCEE0A] text-[#050608] border-[#FCEE0A] font-bold'
                         : 'bg-[#0B0F14] text-[#A6B4C4] border-white/15 hover:text-white hover:border-[#00F0FF]/60'
                     }`}
                   >
-                    0{ev.order} <span className="hidden lg:inline">{ev.title}</span>
+                    <span>0{ev.order}</span>
+                    <img
+                      src={charAsset.mobileWebp}
+                      alt=""
+                      width={20}
+                      height={20}
+                      style={{ imageRendering: 'auto' }}
+                      className="w-5 h-5 rounded-full object-cover object-top border border-black/30 bg-[#050608]"
+                    />
+                    {isActive && <span className="whitespace-nowrap">{ev.title}</span>}
                   </button>
                 );
               })}
@@ -659,7 +773,7 @@ export const NightCityStage: React.FC = () => {
               type="button"
               onClick={() => stepEvent(1)}
               aria-label="Next event"
-              className="p-2 border border-white/20 bg-[#0B0F14] text-white hover:border-[#00F0FF] min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+              className="p-2 border border-white/20 bg-[#0B0F14] text-white hover:border-[#00F0FF] min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer shrink-0"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

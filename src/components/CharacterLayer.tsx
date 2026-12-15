@@ -42,32 +42,33 @@ export const CharacterLayer: React.FC<CharacterLayerProps> = ({
   const filterId = useId().replace(/:/g, '');
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const src = isMobile ? character.mobileWebp : character.desktopWebp;
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+  // Use 600px texture only on phones (<768 CSS px) with DPR <= 1.5; otherwise use crisp 1600px sharp asset
+  const useMobileSmall = isMobile && dpr <= 1.5;
+  const src = useMobileSmall ? character.mobileWebp : character.desktopWebp;
 
+  // Never blur characters: depth uses contrast + slight brightness attenuation only
   const depthConfig = {
-    front: { scale: 1, blurPx: 0.3, contrast: 1.08, saturate: 1.12, zIndex: 30 },
-    mid: { scale: 0.94, blurPx: 0.45, contrast: 0.96, saturate: 0.96, zIndex: 20 },
-    back: { scale: 0.88, blurPx: 0.65, contrast: 0.86, saturate: 0.88, zIndex: 10 },
+    front: { contrast: 1.04, brightness: 1.0, saturate: 1.06, zIndex: 30 },
+    mid: { contrast: 0.96, brightness: 0.93, saturate: 0.96, zIndex: 20 },
+    back: { contrast: 0.88, brightness: 0.86, saturate: 0.9, zIndex: 10 },
   }[depth];
 
   const isDawn = mood === 'yellow-dawn';
-  // One-sided directional rim: cyan on left edge, magenta on right edge (no uniform halo on opposite side)
+  // Thin one-sided directional rim only (no wide halo around the figure)
   const rimHex = rimSide === 'left' ? '#00F0FF' : '#FF2E88';
-  const rimOffsetX = rimSide === 'left' ? -2.8 : 2.8;
-  const wideGlowX = rimSide === 'left' ? -10 : 10;
+  const rimOffsetX = rimSide === 'left' ? -2 : 2;
   const blobColor = isDawn ? (rimSide === 'left' ? '#00F0FF' : '#FF2E88') : character.accentHex;
 
   const tiltAllowed = !fxPaused && !reducedMotion;
-  const rotateY = tiltAllowed ? pointerOffset.x * 2.8 : 0;
-  const rotateX = tiltAllowed ? -pointerOffset.y * 2.2 : 0;
-  const shadowShiftX = tiltAllowed ? -pointerOffset.x * 10 : 0;
+  const rotateY = tiltAllowed ? pointerOffset.x * 2.4 : 0;
+  const rotateX = tiltAllowed ? -pointerOffset.y * 1.8 : 0;
+  const shadowShiftX = tiltAllowed ? Math.round(-pointerOffset.x * 10) : 0;
 
   const spriteFilter =
     silhouettePhase === 'rim-only'
-      ? `brightness(0) contrast(1.2) drop-shadow(${rimOffsetX}px 0 0.8px ${rimHex}) drop-shadow(${wideGlowX}px 0 14px ${rimHex})`
-      : `contrast(${depthConfig.contrast}) saturate(${depthConfig.saturate}) blur(${depthConfig.blurPx}px) drop-shadow(${rimOffsetX}px 0 0.8px ${rimHex}) drop-shadow(${wideGlowX}px 0 ${
-          hovered ? '20px' : '15px'
-        } ${rimHex}44)`;
+      ? `brightness(0) contrast(1.2) drop-shadow(${rimOffsetX}px 0 0px ${rimHex})`
+      : `contrast(${depthConfig.contrast}) brightness(${depthConfig.brightness}) saturate(${depthConfig.saturate}) drop-shadow(${rimOffsetX}px 0 0px ${rimHex})`;
 
   const handleClick = () => {
     if (onSelect) onSelect(character.eventSlug);
@@ -105,14 +106,14 @@ export const CharacterLayer: React.FC<CharacterLayerProps> = ({
         </defs>
       </svg>
 
-      {/* Layer 4: Directional neon glow blob behind character */}
+      {/* Layer 4: Subtle low backdrop glow (kept <= 15% and below upper body/face) */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-8 top-6 pointer-events-none rounded-full transition-opacity duration-300"
+        className="absolute inset-x-0 bottom-6 top-1/2 pointer-events-none rounded-full transition-opacity duration-300"
         style={{
-          background: `radial-gradient(circle at ${rimSide === 'left' ? '32%' : '68%'} 45%, ${blobColor} 0%, transparent 72%)`,
-          filter: 'blur(68px)',
-          opacity: silhouettePhase === 'hidden' ? 0 : hovered ? 0.48 : 0.32,
+          background: `radial-gradient(circle at ${rimSide === 'left' ? '32%' : '68%'} 75%, ${blobColor} 0%, transparent 70%)`,
+          filter: 'blur(48px)',
+          opacity: silhouettePhase === 'hidden' ? 0 : hovered ? 0.15 : 0.11,
           mixBlendMode: 'screen',
         }}
       />
@@ -124,7 +125,9 @@ export const CharacterLayer: React.FC<CharacterLayerProps> = ({
         aria-label={`${character.displayName} — ${character.role}. Open ${character.eventSlug}`}
         className="relative group focus-visible:outline-2 focus-visible:outline-[#00F0FF] cursor-pointer bg-transparent border-0 p-0 text-left"
         style={{
-          transform: `perspective(900px) scale(${depthConfig.scale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
+          transform: tiltAllowed
+            ? `perspective(900px) translate3d(0px, 0px, 0px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`
+            : 'translate3d(0px, 0px, 0px)',
           transition: 'transform 220ms ease-out, opacity 600ms ease-out',
           opacity: silhouettePhase === 'hidden' ? 0 : 1,
         }}
@@ -135,27 +138,33 @@ export const CharacterLayer: React.FC<CharacterLayerProps> = ({
             !fxPaused && !reducedMotion ? 'fx-character-breathe' : ''
           }`}
         >
-          {/* Base Sprite with Rim Light + Depth Sharpness */}
+          {/* Base Sprite with Thin One-Sided Rim Light & Full Sharpness */}
           <img
             src={src}
+            srcSet={`${character.mobileWebp} 350w, ${character.desktopWebp} ${character.width}w`}
+            sizes="(max-width: 767px) 340px, 900px"
+            width={character.width}
+            height={character.height}
             alt={`${character.displayName} (${character.role})`}
             loading="eager"
             decoding="async"
-            className="h-full w-auto max-w-none object-contain transition-all duration-700"
+            className="h-full w-auto max-w-none object-contain transition-opacity duration-500"
             style={{
               filter: spriteFilter,
+              imageRendering: 'auto',
+              transform: 'translate3d(0px, 0px, 0px)',
             }}
           />
 
-          {/* Dual-tone soft-light colour grade masked to sprite silhouette */}
+          {/* Subtle dual-tone soft-light colour grade (<= 14% opacity) */}
           {silhouettePhase === 'revealed' && (
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
               style={{
                 background: isDawn
-                  ? 'linear-gradient(105deg, rgba(242, 154, 46, 0.36) 0%, rgba(23, 70, 90, 0.38) 100%)'
-                  : 'linear-gradient(105deg, rgba(0, 240, 255, 0.32) 0%, rgba(255, 46, 136, 0.32) 100%)',
+                  ? 'linear-gradient(105deg, rgba(242, 154, 46, 0.14) 0%, rgba(23, 70, 90, 0.14) 100%)'
+                  : 'linear-gradient(105deg, rgba(0, 240, 255, 0.12) 0%, rgba(255, 46, 136, 0.12) 100%)',
                 mixBlendMode: 'soft-light',
                 WebkitMaskImage: `url(${src})`,
                 maskImage: `url(${src})`,

@@ -136,13 +136,27 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [selectedEvents]);
 
-  // If page loaded directly on #/events/<slug>, scroll cleanly to Night City stage once
+  // If page loaded directly on #/events/<slug> (or hash changes to one), scroll to Night City stage and open event
   useEffect(() => {
+    const scrollToStage = (instant: boolean) => {
+      const el = document.getElementById('night-city');
+      if (!el) return;
+      el.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
+    };
+    const syncFromHash = () => {
+      const slug = parseInitialEventHash();
+      if (slug) {
+        setActiveEventSlug(slug);
+        setStageMode('scene');
+        window.setTimeout(() => scrollToStage(true), 120);
+      }
+    };
     if (initialSlug) {
-      window.setTimeout(() => {
-        document.getElementById('section-city')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 280);
+      window.setTimeout(() => scrollToStage(true), 120);
+      window.setTimeout(() => scrollToStage(true), 420);
     }
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
   }, [initialSlug]);
 
   const toggleFxPaused = useCallback(() => setFxPaused((p) => !p), []);

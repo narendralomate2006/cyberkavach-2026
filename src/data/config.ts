@@ -39,16 +39,16 @@ export const SITE_CONFIG: SiteConfig = {
   // Exact URLs from event-details-TEMPLATE.md (see README.md note on Maps & Brochure URLs)
   googleMapsUrl: 'https://www.instagram.com/pccoe_owasp?jplx=MXZiODg5c2htM3p4Yw==',
   mainRegistrationUrl:
-    'https://unstop.com/hackathons/byteme-ctf-pimpri-chinchwad-college-of-engineering-pccoe-pune-1621442',
-  sponsorshipBrochureUrl: 'https://www.instagram.com/pccoe_owasp?jplx=MXZiODg5c2htM3p4Yw==',
-  contactEmail: 'narendralomate2@gmail.com',
+    'https://questcon.ctf7.com/',
+  sponsorshipBrochureUrl: 'https://www.instagram.com/pccoe_owasp/',
+  contactEmail: 'owasp@pccoepune.org',
   taglinePrimary: 'The future is not secure. Make it yours.',
   taglineSecondary: 'Enter the network. Break the limits.',
   taglineTertiary: 'Explore. Exploit. Defend.',
   splashVideo: 'splash',
   socials: {
-    instagram: 'https://www.instagram.com/pccoe_owasp?jplx=MXZiODg5c2htM3p4Yw==',
-    linkedin: 'TODO_LINKEDIN_URL',
+    instagram: 'https://www.instagram.com/pccoe_owasp/',
+    linkedin: 'https://www.linkedin.com/company/owasp-student-chapter-pccoe/',
     github: 'TODO_GITHUB_URL',
     x: 'TODO_X_URL',
   },

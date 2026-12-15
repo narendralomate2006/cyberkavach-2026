@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal as TerminalIcon, X } from 'lucide-react';
 import { EVENTS } from '../data/events';
+import { ACTIVE_CHANNELS, CONTACT_EMAIL, GMAIL_COMPOSE_URL, NETWORK_CHANNELS } from '../data/channels';
 import { SITE_CONFIG } from '../data/config';
 import { useAppState } from '../context/AppStateContext';
 
@@ -87,6 +88,8 @@ export const JackInTerminal: React.FC = () => {
         { kind: 'out', text: '  date            Show confirmed event dates and venue' },
         { kind: 'out', text: '  register        Open the Jack-In queue & registration drawer' },
         { kind: 'out', text: '  sponsor         Jump to sponsorship / backer section' },
+        { kind: 'out', text: '  socials         List all active OWASP PCCOE channels' },
+        { kind: 'out', text: '  discord / whatsapp / insta / linkedin / mail' },
         { kind: 'out', text: '  whoami          Print operator session identity' },
         { kind: 'out', text: '  flag [FLAG{..}] Show CTF clue or verify captured flag' },
         { kind: 'out', text: '  clear / exit    Clear terminal or close shell' }
@@ -127,6 +130,30 @@ export const JackInTerminal: React.FC = () => {
       setTerminalOpen(false);
       scrollToSection('crew');
       nextOut.push({ kind: 'ok', text: 'Jumping to Backers & Sponsorships...' });
+    } else if (cmd === 'socials') {
+      nextOut.push({ kind: 'ok', text: 'Active OWASP PCCOE Network Channels:' });
+      ACTIVE_CHANNELS.forEach((ch) => {
+        nextOut.push({ kind: 'out', text: `  ${ch.name.padEnd(18, ' ')} -> ${ch.url}` });
+      });
+    } else if (cmd === 'discord') {
+      const ch = NETWORK_CHANNELS.find((c) => c.id === 'discord');
+      if (ch) nextOut.push({ kind: 'ok', text: `Discord (${ch.description}): ${ch.url}` });
+    } else if (cmd === 'whatsapp') {
+      const waC = NETWORK_CHANNELS.find((c) => c.id === 'whatsapp-channel');
+      const waG = NETWORK_CHANNELS.find((c) => c.id === 'whatsapp-group');
+      if (waC) nextOut.push({ kind: 'ok', text: `WhatsApp Channel: ${waC.url}` });
+      if (waG) nextOut.push({ kind: 'out', text: `WhatsApp Group:   ${waG.url}` });
+    } else if (cmd === 'insta' || cmd === 'instagram') {
+      const ch = NETWORK_CHANNELS.find((c) => c.id === 'instagram');
+      if (ch) nextOut.push({ kind: 'ok', text: `Instagram: ${ch.url}` });
+    } else if (cmd === 'linkedin') {
+      const ch = NETWORK_CHANNELS.find((c) => c.id === 'linkedin');
+      if (ch) nextOut.push({ kind: 'ok', text: `LinkedIn: ${ch.url}` });
+    } else if (cmd === 'mail' || cmd === 'email') {
+      nextOut.push(
+        { kind: 'ok', text: `Email: ${CONTACT_EMAIL}` },
+        { kind: 'out', text: `Gmail Compose: ${GMAIL_COMPOSE_URL}` }
+      );
     } else if (cmd === 'whoami') {
       nextOut.push({
         kind: 'out',
