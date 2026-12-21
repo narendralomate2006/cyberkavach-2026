@@ -4,33 +4,9 @@ import { ChevronDown, ExternalLink } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
 import { useAppState } from '../context/AppStateContext';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
-import { CounterFlipDigit, MagneticButton } from '../utils/motionHelpers';
+import { OpenerCountdownBlock } from '../components/OpenerCountdownBlock';
+import { MagneticButton } from '../utils/motionHelpers';
 import { OpenerDepthCanvas } from '../components/OpenerDepthCanvas';
-
-type CountdownDisplayMode = 'dhms' | 'hours' | 'mins';
-
-function computeCountdown(startIso: string, endIso: string) {
-  const start = Date.parse(startIso);
-  const end = Date.parse(endIso);
-  const now = Date.now();
-  if (now >= end) return { state: 'ended' as const, d: 0, h: 0, m: 0, s: 0, totalHours: 0, totalMins: 0 };
-  if (now >= start) return { state: 'live' as const, d: 0, h: 0, m: 0, s: 0, totalHours: 0, totalMins: 0 };
-  const diff = Math.max(0, start - now);
-  const totalSec = Math.floor(diff / 1000);
-  const d = Math.floor(totalSec / 86400);
-  const h = Math.max(0, Math.min(23, Math.floor((totalSec % 86400) / 3600)));
-  const m = Math.max(0, Math.min(59, Math.floor((totalSec % 3600) / 60)));
-  const s = Math.max(0, Math.min(59, totalSec % 60));
-  return {
-    state: 'upcoming' as const,
-    d,
-    h,
-    m,
-    s,
-    totalHours: Math.floor(totalSec / 3600),
-    totalMins: Math.floor(totalSec / 60),
-  };
-}
 
 function canRunWebgl(): boolean {
   if (typeof window === 'undefined') return false;
@@ -49,11 +25,6 @@ export const Opener: React.FC = () => {
   const { fxPaused, reducedMotion, scrollToSection, splashPhase } = useAppState();
   const introStarted = splashPhase === 'done';
   const [webglActive] = useState<boolean>(() => canRunWebgl());
-  const [countdown, setCountdown] = useState(() =>
-    computeCountdown(SITE_CONFIG.eventStartIso, SITE_CONFIG.eventEndIso)
-  );
-  const [displayMode, setDisplayMode] = useState<CountdownDisplayMode>('dhms');
-  const [hoveredUnit, setHoveredUnit] = useState<string | null>(null);
   const [mosaicProgress, setMosaicProgress] = useState(0);
   const [flashActive, setFlashActive] = useState(false);
   const [webglBgReady, setWebglBgReady] = useState(false);
@@ -85,7 +56,7 @@ export const Opener: React.FC = () => {
     return () => obs.disconnect();
   }, []);
 
-  // Item 1: Wake-up intro timing (1.3s push-in, 1.6s title build, 3.5s countdown bar slide-up)
+  // Crisp one-shot staggered entrance animations (0.45s title, 0.65s HUD)
   useEffect(() => {
     if (reducedMotion || fxPaused) {
       pushScaleRef.current = 1.0;
@@ -95,14 +66,14 @@ export const Opener: React.FC = () => {
     }
     if (!introStarted) return;
 
-    const titleTimer = window.setTimeout(() => setTitleBuilt(true), 1600);
-    const hudTimer = window.setTimeout(() => setHudVisible(true), 3500);
+    const titleTimer = window.setTimeout(() => setTitleBuilt(true), 450);
+    const hudTimer = window.setTimeout(() => setHudVisible(true), 650);
 
     const proxy = { s: 1.1 };
     const tween = gsap.to(proxy, {
       s: 1.0,
-      delay: 1.3,
-      duration: 1.6,
+      delay: 0.25,
+      duration: 1.2,
       ease: 'expo.out',
       onUpdate: () => {
         pushScaleRef.current = proxy.s;
@@ -194,37 +165,6 @@ export const Opener: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [fxPaused, reducedMotion]);
 
-  // IST countdown synced with visibilitychange
-  useEffect(() => {
-    let timer: number | null = null;
-    const tick = () => setCountdown(computeCountdown(SITE_CONFIG.eventStartIso, SITE_CONFIG.eventEndIso));
-    const start = () => {
-      if (timer) window.clearInterval(timer);
-      tick();
-      timer = window.setInterval(() => {
-        if (!document.hidden) tick();
-      }, 1000);
-    };
-    const onVis = () => {
-      if (document.hidden && timer) {
-        window.clearInterval(timer);
-        timer = null;
-      } else if (!document.hidden) {
-        start();
-      }
-    };
-    start();
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      if (timer) window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
-
-  const cycleCountdownMode = () => {
-    setDisplayMode((m) => (m === 'dhms' ? 'hours' : m === 'hours' ? 'mins' : 'dhms'));
-  };
-
   const useWebglLayers = webglActive && !reducedMotion;
 
   const updateLensFromClient = (clientX: number, clientY: number) => {
@@ -251,8 +191,8 @@ export const Opener: React.FC = () => {
   return (
     <section
       id="opener"
+      data-cursor="opener"
       ref={sectionRef}
-      data-cursor-label="SCAN"
       onPointerMove={(e) => updateLensFromClient(e.clientX, e.clientY)}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest('button, a')) return;
@@ -315,9 +255,9 @@ export const Opener: React.FC = () => {
         )}
       </div>
 
-      {/* LAYER 1 (z-30): Cyberpunk Title (DO NOT CHANGE title, glyph-as-B, or 2026 lockup) */}
+      {/* LAYER 1 (z-30): Cyberpunk Title + V4-1 Opener Countdown Block in Left Column */}
       <div
-        className={`relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5 sm:pt-10 pointer-events-auto transition-opacity duration-500 ${
+        className={`relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-4 sm:pt-8 pointer-events-auto transition-opacity duration-500 flex-1 flex flex-col justify-between pb-4 ${
           titleBuilt ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -325,7 +265,7 @@ export const Opener: React.FC = () => {
           {titleBuilt && (
             <CyberpunkTitle
               text="CYBERKAVACH"
-              subText="2 0 2 6"
+              subText="2026"
               katakana="サイバーカヴァチ • 2026"
               editionBadge="PCCOE EDITION"
               variant="dawn"
@@ -341,6 +281,9 @@ export const Opener: React.FC = () => {
             />
           )}
         </div>
+
+        {/* V4-1 Isolated Opener Countdown Block (zero hover vibration, zero re-renders on tick) */}
+        <OpenerCountdownBlock visible={hudVisible} />
       </div>
 
       {/* Single soft <100ms slam flash */}
@@ -348,75 +291,23 @@ export const Opener: React.FC = () => {
         <div aria-hidden="true" className="fixed inset-0 z-30 pointer-events-none bg-[#FCEE0A]/25" />
       )}
 
-      {/* LAYER 3 (z-30): Slim Bottom HUD Bar (slides up at 3.5s) */}
+      {/* LAYER 3 (z-30): Slim Bottom HUD Bar (Date, Venue & Actions; D/H/M/S moved to countdown block) */}
       <div
         className={`relative z-30 w-full border-t border-white/20 bg-[#050608]/92 backdrop-blur-md transition-all duration-500 ${
           hudVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          {/* Interactive Countdown Strip (hover for unit total, click to cycle display) */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            <button
-              type="button"
-              onClick={cycleCountdownMode}
-              className="text-left font-mono-hud text-sm sm:text-base font-bold text-white flex items-center gap-3 sm:gap-4 cursor-pointer min-h-[44px] px-2 hover:text-[#00F0FF] transition-colors"
-              title="Click to cycle countdown units"
-            >
-              {countdown.state === 'live' ? (
-                <span className="text-[#0CFF0E] tracking-widest">LIVE NOW</span>
-              ) : countdown.state === 'ended' ? (
-                <span className="text-[#00F0FF] tracking-widest">SEE YOU NEXT YEAR</span>
-              ) : displayMode === 'dhms' ? (
-                <>
-                  <span
-                    onMouseEnter={() => setHoveredUnit(`${countdown.d} Days`)}
-                    onMouseLeave={() => setHoveredUnit(null)}
-                    className="inline-flex items-baseline gap-1"
-                  >
-                    <span className="text-[#00F0FF] text-xs">D</span>
-                    <CounterFlipDigit value={String(countdown.d).padStart(2, '0')} className="text-[#FCEE0A]" />
-                  </span>
-                  <span
-                    onMouseEnter={() => setHoveredUnit(`${countdown.totalHours} Total Hours`)}
-                    onMouseLeave={() => setHoveredUnit(null)}
-                    className="inline-flex items-baseline gap-1"
-                  >
-                    <span className="text-[#00F0FF] text-xs">H</span>
-                    <CounterFlipDigit value={String(countdown.h).padStart(2, '0')} />
-                  </span>
-                  <span
-                    onMouseEnter={() => setHoveredUnit(`${countdown.totalMins.toLocaleString()} Total Mins`)}
-                    onMouseLeave={() => setHoveredUnit(null)}
-                    className="inline-flex items-baseline gap-1"
-                  >
-                    <span className="text-[#00F0FF] text-xs">M</span>
-                    <CounterFlipDigit value={String(countdown.m).padStart(2, '0')} />
-                  </span>
-                  <span className="inline-flex items-baseline gap-1">
-                    <span className="text-[#00F0FF] text-xs">S</span>
-                    <CounterFlipDigit value={String(countdown.s).padStart(2, '0')} className="text-[#FF2E88]" />
-                  </span>
-                </>
-              ) : displayMode === 'hours' ? (
-                <span className="text-[#FCEE0A]">{countdown.totalHours} TOTAL HOURS</span>
-              ) : (
-                <span className="text-[#00F0FF]">{countdown.totalMins.toLocaleString()} TOTAL MINS</span>
-              )}
-            </button>
-
-            {hoveredUnit && (
-              <span className="hidden md:inline font-mono-hud text-xs px-2 py-0.5 border border-[#00F0FF]/40 bg-[#0B0F14] text-[#00F0FF]">
-                {hoveredUnit}
-              </span>
-            )}
-
-            <span className="hidden sm:inline font-mono-hud text-xs text-[#A6B4C4] border-l border-white/15 pl-4">
-              {SITE_CONFIG.datesDisplay} &bull; PCCOE, Pune
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono-hud text-xs text-[#FFEC00] uppercase tracking-wider">
+              {SITE_CONFIG.datesDisplay}
+            </span>
+            <span className="font-mono-hud text-xs text-[#A6B4C4] border-l border-white/15 pl-3">
+              PCCOE, Pune &bull; IST
             </span>
           </div>
 
-          {/* Right Actions: Dawn/Night toggle + Direct Unstop Register + JACK IN scroll cue */}
+          {/* Right Actions: Dawn/Night toggle + Direct Register + JACK IN scroll cue */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"

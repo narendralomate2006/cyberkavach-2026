@@ -49,16 +49,20 @@ export const Splash: React.FC = () => {
   const [showHolocall, setShowHolocall] = useState(false);
   const [decodedTitle, setDecodedTitle] = useState(TARGET_TITLE);
   const [titleRevealed, setTitleRevealed] = useState(false);
-  const [glitchBurst, setGlitchBurst] = useState(false);
+  const [glitchBurst] = useState(false);
   const [charStage, setCharStage] = useState<number>(0); // 0 hidden, 1 rim, 2..5 reveal 1 by 1
   const [readyToEnter, setReadyToEnter] = useState(false);
   const [warping, setWarping] = useState(false);
   const [flashActive, setFlashActive] = useState(false);
-  const [autoEnterSecs, setAutoEnterSecs] = useState<number | null>(null);
+  const [soundCountdown, setSoundCountdown] = useState<number | null>(null);
+  const [withSoundMode, setWithSoundMode] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const hasEnteredRef = useRef(false);
+  const soundIntervalRef = useRef<number | null>(null);
+  const enterTimeoutRef = useRef<number | null>(null);
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   const usePosterOnly = reducedMotion || (isMobile && isSlowOrSaveDataConnection());
@@ -109,42 +113,63 @@ export const Splash: React.FC = () => {
     return () => cancelAnimationFrame(raf);
   }, [videoErrored, splashPhase]);
 
+  const clearAllTimers = () => {
+    timelineRef.current?.kill();
+    if (soundIntervalRef.current !== null) {
+      window.clearInterval(soundIntervalRef.current);
+      soundIntervalRef.current = null;
+    }
+    if (enterTimeoutRef.current !== null) {
+      window.clearTimeout(enterTimeoutRef.current);
+      enterTimeoutRef.current = null;
+    }
+  };
+
+  const enterOpenerOnce = () => {
+    if (hasEnteredRef.current) return;
+    hasEnteredRef.current = true;
+    clearAllTimers();
+    setSoundCountdown(null);
+    setWarping(false);
+    setSplashPhase('done');
+  };
+
   const handleWarpAndEnter = () => {
-    if (warping) return;
+    if (hasEnteredRef.current || warping) return;
+    clearAllTimers();
+    setSoundCountdown(null);
     setWarping(true);
     audioEngine.playUiBlip(soundEnabled, 1040);
 
     if (reducedMotion || fxPaused) {
-      setSplashPhase('done');
+      enterOpenerOnce();
       return;
     }
 
-    setTimeout(() => {
-      setFlashActive(true);
-      setTimeout(() => setFlashActive(false), 85); // <100ms soft single transition flash
-    }, 650);
-
-    setTimeout(() => {
-      setSplashPhase('done');
-      setWarping(false);
-    }, 1150);
+    setFlashActive(true);
+    window.setTimeout(() => setFlashActive(false), 85);
+    enterTimeoutRef.current = window.setTimeout(() => {
+      enterOpenerOnce();
+    }, 320);
   };
 
   const handleSkip = () => {
-    timelineRef.current?.kill();
     audioEngine.playUiBlip(soundEnabled, 740);
-    setSplashPhase('done');
+    enterOpenerOnce();
   };
 
   const startCinematic = (enableAudio: boolean) => {
+    hasEnteredRef.current = false;
+    clearAllTimers();
     setSoundChoice(enableAudio);
+    setWithSoundMode(enableAudio);
     audioEngine.unlockAndStartAmbient(enableAudio);
     if (enableAudio) {
       audioEngine.playBassHit(true);
     }
 
     if (reducedMotion) {
-      setSplashPhase('done');
+      enterOpenerOnce();
       return;
     }
 
@@ -155,12 +180,12 @@ export const Splash: React.FC = () => {
     setShowHolocall(false);
     setTitleRevealed(false);
     setCharStage(0);
-    setReadyToEnter(false);
-    setAutoEnterSecs(null);
+    setReadyToEnter(enableAudio);
+    setSoundCountdown(enableAudio ? 8 : null);
     setSplashPhase('cinematic');
   };
 
-  // GSAP ~7s Master Timeline during 'cinematic' phase
+  // Cinematic reveal timeline + 8s countdown for ENTER WITH SOUND (or ~1.55s auto-enter for SILENT)
   useEffect(() => {
     if (splashPhase !== 'cinematic') return;
 
@@ -168,28 +193,25 @@ export const Splash: React.FC = () => {
     const tl = gsap.timeline();
     timelineRef.current = tl;
 
-    // 0.0 -> 0.8s: spray-paint glyph stroke draw
     tl.to(proxy, {
       glyph: 1,
-      duration: 0.8,
+      duration: 0.4,
       ease: 'power2.out',
       onUpdate: () => setGlyphProgress(proxy.glyph),
     });
 
-    // 0.8s: video fade-in + CAM grid + boot lines
-    tl.call(() => setVideoVisible(true), [], 0.8);
-    BOOT_LINES.forEach((_, idx) => {
-      tl.call(() => setVisibleBootLines(idx + 1), [], 0.9 + idx * 0.28);
-    });
-    tl.call(() => setShowHolocall(true), [], 1.5);
+    tl.call(() => {
+      setVideoVisible(true);
+      setVisibleBootLines(BOOT_LINES.length);
+      setShowHolocall(true);
+      setTitleRevealed(true);
+    }, [], 0.25);
 
-    // 2.4 -> 3.8s: CYBERKAVACH cipher decode + short glitch burst
-    tl.call(() => setTitleRevealed(true), [], 2.35);
     tl.to(
       proxy,
       {
         decode: 1,
-        duration: 1.25,
+        duration: 0.6,
         ease: 'none',
         onUpdate: () => {
           const locked = Math.floor(proxy.decode * TARGET_TITLE.length);
@@ -202,41 +224,57 @@ export const Splash: React.FC = () => {
         },
         onComplete: () => {
           setDecodedTitle(TARGET_TITLE);
-          setGlitchBurst(true);
-          setTimeout(() => setGlitchBurst(false), 140);
+          setCharStage(5);
         },
       },
-      2.4
+      0.35
     );
 
-    // 3.5 -> 4.5s: 4 character silhouettes rim-lit, then reveal color 1 by 1
-    tl.call(() => setCharStage(1), [], 3.4);
-    tl.call(() => setCharStage(2), [], 3.7);
-    tl.call(() => setCharStage(3), [], 4.0);
-    tl.call(() => setCharStage(4), [], 4.3);
-    tl.call(() => setCharStage(5), [], 4.6);
-
-    // 4.7s: CTA ready + 12s auto-enter
     tl.call(() => {
       setReadyToEnter(true);
-      setAutoEnterSecs(12);
-    }, [], 4.7);
+    }, [], 1.0);
+
+    if (!withSoundMode) {
+      tl.call(() => {
+        enterOpenerOnce();
+      }, [], 1.55);
+    }
 
     return () => {
       tl.kill();
     };
-  }, [splashPhase]);
+  }, [splashPhase, withSoundMode]);
 
-  // 12s idle auto-enter countdown once ready
+  // 8-second countdown interval when entered with sound
   useEffect(() => {
-    if (autoEnterSecs === null || splashPhase !== 'cinematic' || warping) return;
-    if (autoEnterSecs <= 0) {
-      handleWarpAndEnter();
-      return;
-    }
-    const t = setTimeout(() => setAutoEnterSecs((s) => (s !== null ? s - 1 : null)), 1000);
-    return () => clearTimeout(t);
-  }, [autoEnterSecs, splashPhase, warping]);
+    if (splashPhase !== 'cinematic' || !withSoundMode) return;
+    setSoundCountdown(8);
+    soundIntervalRef.current = window.setInterval(() => {
+      setSoundCountdown((prev) => {
+        if (prev === null) return null;
+        if (prev <= 1) {
+          if (soundIntervalRef.current !== null) {
+            window.clearInterval(soundIntervalRef.current);
+            soundIntervalRef.current = null;
+          }
+          enterOpenerOnce();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      if (soundIntervalRef.current !== null) {
+        window.clearInterval(soundIntervalRef.current);
+        soundIntervalRef.current = null;
+      }
+      if (enterTimeoutRef.current !== null) {
+        window.clearTimeout(enterTimeoutRef.current);
+        enterTimeoutRef.current = null;
+      }
+    };
+  }, [splashPhase, withSoundMode]);
 
   if (splashPhase === 'done') return null;
 
@@ -527,9 +565,9 @@ export const Splash: React.FC = () => {
               2026 &bull; SECTOR-07 &mdash; {SITE_CONFIG.taglineSecondary}
             </p>
 
-            {/* JACK IN CTA */}
+            {/* JACK IN CTA + 8s Sound Countdown */}
             <div
-              className={`mt-5 flex flex-col items-center gap-2 transition-all duration-500 ${
+              className={`mt-5 flex flex-col items-center gap-2.5 transition-all duration-500 ${
                 readyToEnter ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
               }`}
             >
@@ -538,12 +576,21 @@ export const Splash: React.FC = () => {
                 onClick={handleWarpAndEnter}
                 className="chamfer-btn px-8 py-3.5 bg-[#FCEE0A] hover:bg-[#fff347] text-[#050608] font-display font-black text-sm sm:text-base uppercase tracking-widest min-h-[48px] shadow-[0_0_26px_rgba(252,238,10,0.55)] cursor-pointer"
               >
-                JACK IN &bull; ENTER NIGHT CITY
+                JACK IN
               </button>
-              {autoEnterSecs !== null && (
-                <span className="font-mono-hud text-[11px] text-[#A6B4C4]">
-                  Auto-entering in {autoEnterSecs}s
-                </span>
+              {soundCountdown !== null && (
+                <div className="w-56 space-y-1">
+                  <div className="flex items-center justify-between font-mono-hud text-[11px] text-[#00F0FF] tabular-nums">
+                    <span>ENTERING OPENER</span>
+                    <span>{soundCountdown}s</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-[#0B0F14] border border-white/15 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#FF2E88] via-[#FCEE0A] to-[#00F0FF] transition-all duration-700 ease-linear"
+                      style={{ width: `${((8 - soundCountdown) / 8) * 100}%` }}
+                    />
+                  </div>
+                </div>
               )}
             </div>
           </div>

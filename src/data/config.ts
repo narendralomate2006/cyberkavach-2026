@@ -28,11 +28,11 @@ export interface SiteConfig {
 export const SITE_CONFIG: SiteConfig = {
   eventName: 'CyberKavach 2026',
   organiser: 'OWASP Student Chapter, PCCOE Pune',
-  // From event-details-TEMPLATE.md: Start/End say 1-2 January 2027 (note discrepancy vs Dec 26-27 in README)
-  datesDisplay: '1 – 2 Jan 2027',
-  datesConfirmNote: 'TODO_CONFIRM_DATES_AND_CLOCK_TIMES',
-  eventStartIso: '2027-01-01T00:00:00+05:30',
-  eventEndIso: '2027-01-02T23:59:59+05:30',
+  // Unified official CyberKavach 2026 dates: 26–27 December 2026
+  datesDisplay: '26 – 27 Dec 2026',
+  datesConfirmNote: 'Official dates: 26–27 December 2026',
+  eventStartIso: '2026-12-26T09:00:00+05:30',
+  eventEndIso: '2026-12-27T18:00:00+05:30',
   day1StartTimeIst: 'TODO_DAY1_START_TIME_IST',
   day2EndTimeIst: 'TODO_DAY2_END_TIME_IST',
   venueAddress: 'Pimpri Chinchwad College of Engineering (PCCOE), Pune',

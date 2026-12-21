@@ -10,6 +10,7 @@ import { TimelineAndJackIn } from './scenes/TimelineAndJackIn';
 import { CrewAndContact } from './scenes/CrewAndContact';
 import { JackInTerminal } from './components/JackInTerminal';
 import { GlobalPolish } from './components/GlobalPolish';
+import { CustomReticle } from './components/CustomReticle';
 
 const DevSharpness = import.meta.env.DEV
   ? React.lazy(() => import('./dev/DevSharpness'))
@@ -40,6 +41,7 @@ export const App: React.FC = () => {
   return (
     <AppStateProvider>
       <GlobalPolish />
+      <CustomReticle />
       <Splash />
       <JackInTerminal />
       <div className="min-h-screen flex flex-col bg-[#050608] text-[#EEF2F6] relative">

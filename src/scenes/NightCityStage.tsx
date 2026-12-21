@@ -20,31 +20,10 @@ import { useAppState } from '../context/AppStateContext';
 import { CharacterLayer } from '../components/CharacterLayer';
 import { CyberStageBackdrop } from '../components/CyberStageBackdrop';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
+import { CruiseNightCity } from '../components/CruiseNightCity';
 import { FilmBurnWipe, MagneticButton, ScrambleText } from '../utils/motionHelpers';
 import { getGoogleCalendarUrl } from '../utils/icsExport';
 import { audioEngine } from '../utils/audioEngine';
-
-interface CityFacadeSign {
-  leftPct: number;
-  topPct: number;
-  rotateYDeg: number;
-  skewYDeg: number;
-  scale: number;
-  vertical?: boolean;
-}
-
-// Perspective-matched 3D neon billboards mounted directly onto the left/right skyscraper walls & center sky-bridge
-const CITY_FACADE_SIGNS: CityFacadeSign[] = [
-  { leftPct: 6, topPct: 54, rotateYDeg: 38, skewYDeg: -9, scale: 1.04, vertical: true },   // 01 Left foreground wall
-  { leftPct: 17, topPct: 33, rotateYDeg: 34, skewYDeg: -7, scale: 0.96, vertical: true },  // 02 Left mid tower sign
-  { leftPct: 31, topPct: 31, rotateYDeg: 28, skewYDeg: -5, scale: 0.86, vertical: true },  // 03 Left deep tower
-  { leftPct: 40, topPct: 55, rotateYDeg: 22, skewYDeg: -4, scale: 0.78 },                  // 04 Left lower arcade
-  { leftPct: 50, topPct: 24, rotateYDeg: 0, skewYDeg: 0, scale: 0.82 },                    // 05 Center skyline bridge
-  { leftPct: 58, topPct: 47, rotateYDeg: -14, skewYDeg: 3, scale: 0.86 },                  // 06 Flagship CTF apex
-  { leftPct: 68, topPct: 35, rotateYDeg: -28, skewYDeg: 5, scale: 0.86, vertical: true },  // 07 Right deep tower
-  { leftPct: 81, topPct: 37, rotateYDeg: -34, skewYDeg: 7, scale: 0.96, vertical: true },  // 08 Right neon tower
-  { leftPct: 92, topPct: 54, rotateYDeg: -38, skewYDeg: 9, scale: 1.04, vertical: true },  // 09 Right foreground wall
-];
 
 const CHAR_LABELS: Record<CyberEvent['guideCharacter'], string> = {
   david: 'DAVID MARTINEZ',
@@ -84,12 +63,10 @@ export const NightCityStage: React.FC = () => {
     reducedMotion,
   } = useAppState();
 
-  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [wipeActive, setWipeActive] = useState(false);
   const [guideLineIdx, setGuideLineIdx] = useState<Record<string, number>>({});
   const [briefingOpen, setBriefingOpen] = useState(false);
   const [slidingIn, setSlidingIn] = useState(false);
-  const [cityCam, setCityCam] = useState<'1' | '2'>('1');
   const [commsOpen, setCommsOpen] = useState(false);
   const [followOpen, setFollowOpen] = useState(false);
 
@@ -100,19 +77,18 @@ export const NightCityStage: React.FC = () => {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (fxPaused || reducedMotion) {
+    if (fxPaused || reducedMotion || stageMode !== 'scene') {
       v.pause();
     } else {
       v.play().catch(() => {});
     }
-  }, [fxPaused, reducedMotion, cityCam, stageMode]);
+  }, [fxPaused, reducedMotion, stageMode]);
 
   const activeIndex = Math.max(
     0,
     EVENTS.findIndex((e) => e.slug === activeEventSlug)
   );
   const activeEvent = EVENTS[activeIndex] || EVENTS[0];
-  const hoveredEvent = EVENTS.find((e) => e.slug === hoveredSlug) || null;
 
   const triggerWipeAndSelect = useCallback(
     (slug: string, updateUrl = true) => {
@@ -215,8 +191,12 @@ export const NightCityStage: React.FC = () => {
       id="night-city"
       ref={stageRef}
       aria-label="Interactive Night City Stage — 9 CyberKavach Events"
-      style={stageBgStyle}
-      className="relative w-full min-h-[720px] lg:h-[88vh] lg:max-h-[900px] overflow-hidden border-y border-white/15 flex flex-col justify-between"
+      style={stageMode === 'scene' ? stageBgStyle : undefined}
+      className={`relative w-full border-y border-white/15 flex flex-col justify-between ${
+        stageMode === 'scene'
+          ? 'min-h-[720px] lg:h-[88vh] lg:max-h-[900px] overflow-hidden'
+          : 'overflow-visible'
+      }`}
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -232,219 +212,56 @@ export const NightCityStage: React.FC = () => {
       {/* Film Burn / Hard Cut Transition Overlay */}
       <FilmBurnWipe active={wipeActive} />
 
-      {/* Gemini 3D City Video Backdrop */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <video
-          ref={videoRef}
-          key={stageMode === 'map' ? `map-${cityCam}` : `scene-${activeEvent.slug}`}
-          src={
-            stageMode === 'map'
-              ? `./assets/city/nightcity-${cityCam}.mp4`
-              : activeEvent.order % 2 === 0
+      {/* ======================== STATE A: CRUISE NIGHT CITY 3D AVENUE ======================== */}
+      {stageMode === 'map' && (
+        <CruiseNightCity onEnterZone={(slug) => triggerWipeAndSelect(slug, true)} />
+      )}
+
+      {/* Scene Video Backdrop (only in SCENE mode) */}
+      {stageMode === 'scene' && (
+        <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+          <video
+            ref={videoRef}
+            key={`scene-${activeEvent.slug}`}
+            src={
+              activeEvent.order % 2 === 0
                 ? './assets/city/nightcity-1.mp4'
                 : './assets/city/nightcity-2.mp4'
-          }
-          autoPlay={!fxPaused && !reducedMotion}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className={`w-full h-full object-cover scale-[1.14] origin-top-left transition-opacity duration-500 ${
-            stageMode === 'map' ? 'opacity-92' : 'opacity-38'
-          }`}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              stageMode === 'map'
-                ? 'linear-gradient(180deg, rgba(5,6,8,0.35) 0%, rgba(5,6,8,0.12) 45%, rgba(5,6,8,0.85) 100%)'
-                : 'linear-gradient(180deg, rgba(5,6,8,0.68) 0%, rgba(5,6,8,0.55) 50%, rgba(5,6,8,0.92) 100%)',
-          }}
-        />
-        {/* Clean corner telemetry plate masking any bottom-right source watermark */}
-        {stageMode === 'map' && (
-          <div className="hidden md:block absolute right-3 bottom-10 px-2.5 py-1 bg-[#050608]/95 border border-white/15 font-mono-hud text-xs text-[#00F0FF] tracking-wider">
-            PCCOE &bull; 3D GRID
-          </div>
-        )}
-      </div>
-
-      {/* Top Stage Telemetry Header */}
-      <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="font-mono-hud text-xs uppercase tracking-[0.2em] px-2.5 py-1 border bg-[#050608]/85 border-[#00F0FF]/50 text-[#00F0FF]">
-            {stageMode === 'map'
-              ? '3D NIGHT CITY • 09 SECTORS'
-              : `0${activeEvent.order} • ${activeEvent.districtName}`}
-          </span>
+            }
+            autoPlay={!fxPaused && !reducedMotion}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="w-full h-full object-cover scale-[1.14] origin-top-left transition-opacity duration-500 opacity-38"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(5,6,8,0.68) 0%, rgba(5,6,8,0.55) 50%, rgba(5,6,8,0.92) 100%)',
+            }}
+          />
         </div>
+      )}
 
-        <div className="flex items-center gap-2">
-          {stageMode === 'map' && (
-            <button
-              type="button"
-              onClick={() => setCityCam((c) => (c === '1' ? '2' : '1'))}
-              className="px-3 py-2 border border-white/25 bg-[#050608]/85 hover:border-[#00F0FF] text-[#EEF2F6] font-mono-hud text-xs uppercase tracking-wider min-h-[40px] cursor-pointer transition-colors"
-            >
-              CAM 0{cityCam}
-            </button>
-          )}
-          {stageMode === 'scene' ? (
-            <button
-              type="button"
-              onClick={returnToMap}
-              className="chamfer-btn px-3.5 py-2 border border-[#FCEE0A]/60 bg-[#050608]/85 hover:bg-[#FCEE0A] hover:text-[#050608] text-[#FCEE0A] font-mono-hud text-xs uppercase tracking-wider min-h-[40px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>CITY MAP</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => triggerWipeAndSelect(activeEvent.slug, true)}
-              data-cursor-label="OPEN"
-              className="chamfer-btn px-3.5 py-2 bg-[#06141C] hover:bg-[#00F0FF] text-[#00F0FF] hover:text-[#050608] border border-[#00F0FF]/50 font-mono-hud text-xs uppercase tracking-wider min-h-[40px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>ENTER STAGE</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* ======================== STATE A: 3D NIGHT CITY AR BEACONS ======================== */}
-      {stageMode === 'map' && (
-        <div className="relative z-10 flex-1 flex flex-col justify-end w-full overflow-hidden">
-          {/* Peeking hovered character silhouette + short pitch card */}
-          {hoveredEvent && (
-            <div className="pointer-events-none max-w-[1440px] w-full mx-auto px-4 sm:px-8 mb-3 flex items-end justify-between gap-4 z-30">
-              <div className="panel-hud px-4 py-3 max-w-sm border-l-4 border-[#00F0FF] shadow-2xl">
-                <div className="font-mono-hud text-xs text-[#00F0FF] uppercase tracking-widest">
-                  0{hoveredEvent.order} &bull; {hoveredEvent.districtName}
-                </div>
-                <div className="font-cyber text-xl text-[#FCEE0A] uppercase mt-0.5 -skew-x-12">
-                  {hoveredEvent.title}
-                </div>
-                <p className="text-sm text-[#EEF2F6] mt-0.5">{hoveredEvent.pitch}</p>
-              </div>
-
-              <div className="hidden md:block w-44 h-44 relative shrink-0">
-                <CharacterLayer
-                  character={getCharacterAsset(hoveredEvent.guideCharacter)}
-                  mood="night-neon"
-                  rimSide="left"
-                  depth="front"
-                  heightClass="h-44"
-                  showHoverTag={false}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Desktop 3D Perspective Wall-Mounted Neon Signs inside the Gemini 3D City */}
-          <div className="hidden md:block absolute inset-0 z-20 pointer-events-none">
-            {EVENTS.map((ev, i) => {
-              const wall = CITY_FACADE_SIGNS[i] || CITY_FACADE_SIGNS[0];
-              const isHovered = hoveredSlug === ev.slug;
-              const isSelected = selectedEvents.includes(ev.slug);
-
-              return (
-                <button
-                  key={ev.slug}
-                  type="button"
-                  data-cursor-label="OPEN"
-                  onMouseEnter={() => setHoveredSlug(ev.slug)}
-                  onFocus={() => setHoveredSlug(ev.slug)}
-                  onMouseLeave={() => setHoveredSlug(null)}
-                  onClick={() => triggerWipeAndSelect(ev.slug, true)}
-                  style={{
-                    left: `${wall.leftPct}%`,
-                    top: `${wall.topPct}%`,
-                    transform: `translate(-50%, -50%) perspective(900px) rotateY(${wall.rotateYDeg}deg) skewY(${wall.skewYDeg}deg) scale(${
-                      isHovered ? wall.scale * 1.1 : wall.scale
-                    })`,
-                  }}
-                  className="pointer-events-auto group absolute transition-transform duration-200 cursor-pointer focus:outline-none"
-                >
-                  <div
-                    className={`relative border-2 backdrop-blur-[2px] transition-all flex ${
-                      wall.vertical
-                        ? 'flex-col items-center px-2.5 py-3 min-w-[78px] gap-1.5'
-                        : 'flex-row items-center px-3 py-2 gap-2'
-                    }`}
-                    style={{
-                      backgroundColor: isHovered ? 'rgba(6, 20, 28, 0.88)' : 'rgba(6, 20, 28, 0.62)',
-                      borderColor: ev.accentHex,
-                      boxShadow: isHovered
-                        ? `0 0 26px ${ev.accentHex}aa, inset 0 0 18px ${ev.accentHex}44`
-                        : `0 0 14px ${ev.accentHex}55, inset 0 0 10px ${ev.accentHex}22`,
-                    }}
-                  >
-                    {/* Neon side rail accent integrating billboard into building edge */}
-                    <span
-                      aria-hidden="true"
-                      className="w-full h-[2px] opacity-80"
-                      style={{ backgroundColor: ev.accentHex }}
-                    />
-                    <span
-                      className="font-mono-hud text-xs font-bold px-1.5 py-0.5 bg-[#050608]/90"
-                      style={{ color: ev.accentHex }}
-                    >
-                      0{ev.order}
-                    </span>
-                    <span
-                      className={`font-cyber text-xs uppercase text-white group-hover:text-[#FCEE0A] leading-tight text-center ${
-                        wall.vertical ? 'max-w-[92px]' : 'whitespace-nowrap'
-                      }`}
-                      style={{
-                        textShadow: `0 0 8px ${ev.accentHex}88`,
-                      }}
-                    >
-                      {ev.title}
-                    </span>
-                    {ev.isFlagship && (
-                      <span className="font-mono-hud text-xs px-1 bg-[#FCEE0A] text-[#050608] font-bold">
-                        CTF
-                      </span>
-                    )}
-                    {isSelected && (
-                      <span className="w-2 h-2 rounded-full bg-[#0CFF0E]" aria-label="Queued" />
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+      {/* Top Stage Telemetry Header (SCENE mode) */}
+      {stageMode === 'scene' && (
+        <div className="relative z-20 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-mono-hud text-xs uppercase tracking-[0.2em] px-2.5 py-1 border bg-[#050608]/85 border-[#00F0FF]/50 text-[#00F0FF]">
+              0{activeEvent.order} &bull; {activeEvent.districtName}
+            </span>
           </div>
 
-          {/* Mobile Compact AR Beacon Strip over the 3D City Video */}
-          <div className="md:hidden relative z-20 w-full overflow-x-auto pb-4 px-4 no-scrollbar">
-            <div className="flex items-center gap-2.5 w-max">
-              {EVENTS.map((ev) => (
-                <button
-                  key={ev.slug}
-                  type="button"
-                  onClick={() => triggerWipeAndSelect(ev.slug, true)}
-                  style={{ borderColor: ev.accentHex }}
-                  className="px-3 py-2.5 backdrop-blur-md bg-[#050608]/80 border text-left flex items-center gap-2 min-h-[44px] cursor-pointer"
-                >
-                  <span
-                    className="font-mono-hud text-xs font-bold"
-                    style={{ color: ev.accentHex }}
-                  >
-                    0{ev.order}
-                  </span>
-                  <span className="font-cyber text-xs uppercase text-white whitespace-nowrap -skew-x-6">
-                    {ev.title}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative z-20 w-full bg-[#050608]/80 border-t border-white/15 py-2 px-4 text-center font-mono-hud text-xs text-[#00F0FF] uppercase tracking-[0.18em]">
-            SELECT A DISTRICT BEACON
-          </div>
+          <button
+            type="button"
+            onClick={returnToMap}
+            className="chamfer-btn px-3.5 py-2 border border-[#FCEE0A]/60 bg-[#050608]/85 hover:bg-[#FCEE0A] hover:text-[#050608] text-[#FCEE0A] font-mono-hud text-xs uppercase tracking-wider min-h-[40px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>CITY MAP</span>
+          </button>
         </div>
       )}
 
@@ -871,7 +688,7 @@ export const NightCityStage: React.FC = () => {
                 rel="noopener noreferrer"
                 className="chamfer-btn px-4 py-3 border border-[#00F0FF]/50 bg-[#0B0F14] text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5"
               >
-                <span>UNSTOP</span>
+                <span>REGISTER</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>

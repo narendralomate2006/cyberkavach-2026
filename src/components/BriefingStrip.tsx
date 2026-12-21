@@ -6,7 +6,7 @@ import { useScrollVelocitySkew } from '../utils/motionHelpers';
 const MARQUEE_TOKENS = [
   'CYBERKAVACH 2026',
   'OWASP STUDENT CHAPTER PCCOE',
-  '1 – 2 JAN 2027',
+  SITE_CONFIG.datesDisplay.toUpperCase(),
   'QUESTCON CTF',
   'ESCAPE ROOM',
   'LINUX ROOT LAB',

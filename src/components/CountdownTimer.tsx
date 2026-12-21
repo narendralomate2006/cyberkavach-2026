@@ -136,7 +136,7 @@ export const CountdownTimer: React.FC = () => {
 
       <div className="flex flex-wrap items-center gap-2 text-xs font-mono-hud text-[#EEF2F6]">
         <span className="px-2.5 py-1 bg-[#050608]/90 border border-white/15">
-          {SITE_CONFIG.datesDisplay} // IST
+          {SITE_CONFIG.datesDisplay} • IST
         </span>
         <DetailsSoonBadge value={SITE_CONFIG.day1StartTimeIst} label="Time" />
       </div>

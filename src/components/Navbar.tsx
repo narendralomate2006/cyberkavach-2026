@@ -50,29 +50,28 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/15 bg-[#050608]/90 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand */}
+        {/* Brand: Single SVG wordmark lockup with OWASP PCCOE baseline-aligned */}
         <a
           href="#opener"
           onClick={(e) => handleNavClick(e, 'opener')}
-          className="flex items-center gap-2.5 shrink-0 group min-h-[44px]"
+          className="flex items-center gap-2 shrink-0 group min-h-[44px] whitespace-nowrap"
           aria-label="CyberKavach 2026 Home"
-          data-cursor-label="HOME"
         >
           <GlyphMark
-            className="h-9 w-5 text-[#0CFF0E] drop-shadow-[0_0_8px_rgba(12,255,14,0.6)] group-hover:scale-105 transition-transform"
+            className="h-8 w-4 text-[#0CFF0E] shrink-0"
             title="CyberKavach glyph"
           />
-          <div className="flex flex-col leading-none">
-            <span className="font-cyber text-base sm:text-lg tracking-wider text-white inline-flex items-center -skew-x-12">
-              CY
-              <GlyphMark
-                className="inline-block h-4 w-2.5 text-[#0CFF0E] mx-[1px]"
-                title="B"
-              />
-              ER<span className="text-[#00F0FF]">KAVACH</span>
-            </span>
-            <span className="font-mono-hud text-xs tracking-[0.18em] text-[#FCEE0A]">
-              2026 &bull; PCCOE
+          <div className="flex items-baseline gap-2 leading-none">
+            <img
+              src="./assets/logo/cyberkavach-brush-wordmark.webp"
+              alt="CYBERKAVACH"
+              width={1123}
+              height={120}
+              draggable={false}
+              className="h-4 sm:h-[18px] w-auto shrink-0 select-none block"
+            />
+            <span className="hidden sm:inline font-mono-hud text-[11px] tracking-[0.14em] text-[#A6B4C4]/75">
+              OWASP PCCOE
             </span>
           </div>
         </a>
@@ -93,8 +92,8 @@ export const Navbar: React.FC = () => {
           ))}
         </nav>
 
-        {/* Right utility & persistent Register / Terminal CTA */}
-        <div className="flex items-center gap-2">
+        {/* Right utility & persistent Register / Terminal CTA (compact, no wrap) */}
+        <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
           <div className="hidden lg:flex items-center gap-1.5">
             <button
               type="button"
@@ -148,12 +147,12 @@ export const Navbar: React.FC = () => {
             </button>
           </div>
 
-          {/* Persistent Magenta Direct Unstop Register CTA */}
+          {/* Persistent Magenta Direct Register CTA */}
           <a
             href={SITE_CONFIG.mainRegistrationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            data-cursor-label="UNSTOP"
+            data-cursor-label="REGISTER"
             className="chamfer-btn px-4 py-2.5 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-display text-sm uppercase tracking-wider min-h-[44px] flex items-center gap-1.5 shadow-[0_0_18px_rgba(255,46,136,0.45)] transition-all shrink-0"
           >
             <span>Register</span>

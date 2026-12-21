@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarPlus,
   Check,
@@ -134,6 +135,8 @@ export const TimelineAndJackIn: React.FC = () => {
     scrollToSection,
     jackInOpen,
     setJackInOpen,
+    fxPaused,
+    reducedMotion,
   } = useAppState();
 
   const [activeDayBadge, setActiveDayBadge] = useState<'DAY 1' | 'DAY 2'>('DAY 1');
@@ -206,13 +209,16 @@ export const TimelineAndJackIn: React.FC = () => {
         </span>
       </div>
 
-      {/* Quick Toggle Chips for All 9 Events */}
+      {/* Quick Toggle Chips for All 9 Events with FLIP layout transitions & Day 1/Day 2 badges */}
       <div className="flex flex-wrap gap-2">
         {EVENTS.map((ev) => {
           const isIn = selectedEvents.includes(ev.slug);
+          const isDay1 = DAY1_SLUGS.has(ev.slug);
           return (
-            <button
+            <motion.button
               key={ev.slug}
+              layout={!reducedMotion && !fxPaused}
+              transition={{ duration: 0.2 }}
               type="button"
               onClick={() => toggleSelectedEvent(ev.slug)}
               className={`px-3 py-1.5 font-mono-hud text-xs uppercase border min-h-[38px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
@@ -223,10 +229,54 @@ export const TimelineAndJackIn: React.FC = () => {
             >
               <span>0{ev.order}</span>
               <span>{ev.title}</span>
-            </button>
+              <span className={`text-[10px] px-1 ${isIn ? 'bg-[#050608]/20' : 'text-[#A6B4C4]/75'}`}>
+                {isDay1 ? 'D1' : 'D2'}
+              </span>
+            </motion.button>
           );
         })}
       </div>
+
+      {/* Selected Queue Slots (Animated FLIP chips + Day 1 / Day 2 conflict indicator) */}
+      {selectedEvents.length > 0 && (
+        <div className="p-3 bg-[#050608]/80 border border-white/10 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[11px]">
+            <span className="text-[#00F0FF]">
+              DAY 1: {queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length} &bull; DAY 2:{' '}
+              {queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length}
+            </span>
+            {(queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length > 1 ||
+              queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length > 1) && (
+              <span className="text-[#FCEE0A]">SAME-DAY TRACKS QUEUED</span>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <AnimatePresence mode="popLayout">
+              {queuedObjects.map((ev) => (
+                <motion.span
+                  key={ev.slug}
+                  layout={!reducedMotion && !fxPaused}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.18 }}
+                  className="px-2 py-0.5 bg-[#0B0F14] border border-[#00F0FF]/45 font-mono-hud text-[11px] text-white inline-flex items-center gap-1"
+                >
+                  <span>0{ev.order} {ev.title}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${ev.title}`}
+                    onClick={() => toggleSelectedEvent(ev.slug)}
+                    className="text-[#FF2E88] hover:text-white cursor-pointer ml-1"
+                  >
+                    &times;
+                  </button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
+          </div>
+        </div>
+      )}
 
       {/* Primary Action Buttons */}
       <div className="space-y-2.5 pt-2">
@@ -237,7 +287,7 @@ export const TimelineAndJackIn: React.FC = () => {
           className="chamfer-btn w-full px-5 py-3 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[48px] flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,46,136,0.4)] cursor-pointer"
         >
           <Zap className="w-4 h-4" aria-hidden="true" />
-          <span>REGISTER ON UNSTOP</span>
+          <span>REGISTER NOW</span>
           <ExternalLink className="w-4 h-4" aria-hidden="true" />
         </MagneticButton>
 

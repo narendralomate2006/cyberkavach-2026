@@ -27,13 +27,7 @@ export const GlobalPolish: React.FC = () => {
     terminalOpenRef.current = terminalOpen;
   }, [terminalOpen]);
   const [cyberpsychosis, setCyberpsychosis] = useState(false);
-  const [isDesktopCursor, setIsDesktopCursor] = useState(false);
-  const [hasMouseMoved, setHasMouseMoved] = useState(false);
-  const [hoverInteractive, setHoverInteractive] = useState(false);
-  const [cursorLabel, setCursorLabel] = useState<string | null>(null);
 
-  const cursorRef = useRef<HTMLDivElement | null>(null);
-  const lightPoolRef = useRef<HTMLDivElement | null>(null);
   const konamiIdxRef = useRef(0);
 
   // Sync audio engine when HUD Sound toggle changes
@@ -48,6 +42,7 @@ export const GlobalPolish: React.FC = () => {
       lerp: 0.1,
       smoothWheel: true,
     });
+    (window as unknown as { __ckLenis?: Lenis }).__ckLenis = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => {
@@ -58,39 +53,15 @@ export const GlobalPolish: React.FC = () => {
 
     return () => {
       gsap.ticker.remove(tick);
+      if ((window as unknown as { __ckLenis?: Lenis }).__ckLenis === lenis) {
+        delete (window as unknown as { __ckLenis?: Lenis }).__ckLenis;
+      }
       lenis.destroy();
     };
   }, [reducedMotion, fxPaused]);
 
-  // Desktop morphing crosshair/ring cursor + light pool + interactive UI click blip
+  // Interactive UI click blip (no custom cursor circle/ring)
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const checkDesktop = () => {
-      const fine = window.matchMedia('(pointer: fine)').matches;
-      const coarse = window.matchMedia('(pointer: coarse)').matches;
-      setIsDesktopCursor(fine && !coarse && window.innerWidth >= 768);
-    };
-    checkDesktop();
-    window.addEventListener('resize', checkDesktop);
-
-    const onMove = (e: MouseEvent) => {
-      setHasMouseMoved(true);
-      if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      }
-      if (lightPoolRef.current && !fxPaused && !reducedMotion) {
-        lightPoolRef.current.style.transform = `translate3d(${e.clientX - 180}px, ${e.clientY - 180}px, 0)`;
-      }
-      const target = e.target as HTMLElement | null;
-      const labeledEl = target?.closest('[data-cursor-label]') as HTMLElement | null;
-      const customLabel = labeledEl?.getAttribute('data-cursor-label') || null;
-      const interactive = Boolean(
-        customLabel || target?.closest('a, button, [role="button"], input, summary'),
-      );
-      setHoverInteractive(interactive);
-      setCursorLabel(customLabel);
-    };
-
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target?.closest('a, button')) {
@@ -98,14 +69,11 @@ export const GlobalPolish: React.FC = () => {
       }
     };
 
-    window.addEventListener('mousemove', onMove, { passive: true });
     window.addEventListener('click', onClick, { passive: true });
     return () => {
-      window.removeEventListener('resize', checkDesktop);
-      window.removeEventListener('mousemove', onMove);
       window.removeEventListener('click', onClick);
     };
-  }, [fxPaused, reducedMotion, soundEnabled]);
+  }, [soundEnabled]);
 
   // Ctrl+K / Backtick -> Jack-In Terminal toggle + Konami Code -> 3s Cyberpsychosis Easter Egg
   useEffect(() => {
@@ -155,45 +123,6 @@ export const GlobalPolish: React.FC = () => {
 
   return (
     <>
-      {/* Cursor-following neon light pool */}
-      {isDesktopCursor && hasMouseMoved && !fxPaused && !reducedMotion && (
-        <div
-          ref={lightPoolRef}
-          aria-hidden="true"
-          className="fixed top-0 left-0 w-[360px] h-[360px] rounded-full pointer-events-none z-[5] opacity-25"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(0,240,255,0.28) 0%, rgba(255,46,136,0.12) 45%, transparent 72%)',
-            mixBlendMode: 'screen',
-          }}
-        />
-      )}
-
-      {/* Desktop Morphing Crosshair / Action-Label Cursor */}
-      {isDesktopCursor && hasMouseMoved && !fxPaused && !reducedMotion && (
-        <div
-          ref={cursorRef}
-          aria-hidden="true"
-          className="fixed top-0 left-0 z-[95] pointer-events-none"
-        >
-          <div
-            className={`transition-all duration-150 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${
-              cursorLabel
-                ? 'px-2.5 py-1 rounded-sm border border-[#FCEE0A] bg-[#06141C]/90 text-[#FCEE0A] font-mono-hud text-xs tracking-wider shadow-[0_0_16px_rgba(252,238,10,0.45)]'
-                : hoverInteractive
-                  ? 'w-9 h-9 rounded-full border border-[#FF2E88] bg-[#FF2E88]/10'
-                  : 'w-5 h-5 rounded-full border border-[#00F0FF]/80'
-            }`}
-          >
-            {cursorLabel ? (
-              <span>{cursorLabel}</span>
-            ) : (
-              <span className="w-1 h-1 rounded-full bg-[#FCEE0A]" />
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Konami Code Reward Banner */}
       {cyberpsychosis && (
         <div

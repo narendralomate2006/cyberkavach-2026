@@ -20,7 +20,7 @@ interface AppStateContextValue {
   stageMode: StageMode;
   setStageMode: (mode: StageMode) => void;
   activeEventSlug: string;
-  selectStageEvent: (slug: string, updateUrl?: boolean) => void;
+  selectStageEvent: (slug: string, updateUrl?: boolean, enterScene?: boolean) => void;
   // Jack-In Registration Drawer & Selected Events
   selectedEvents: string[];
   toggleSelectedEvent: (slug: string) => void;
@@ -206,14 +206,25 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const scrollToSection = useCallback((sectionId: string) => {
     const el = document.getElementById(sectionId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const lenis = (
+        window as unknown as {
+          __ckLenis?: { scrollTo: (t: HTMLElement | number, opts?: { offset?: number }) => void };
+        }
+      ).__ckLenis;
+      if (lenis) {
+        lenis.scrollTo(el, { offset: -64 });
+      } else {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   }, []);
 
   // Explicit stage selection: sets #/events/<slug> via replaceState (no history spam; scrolling never touches URL)
-  const selectStageEvent = useCallback((slug: string, updateUrl = true) => {
+  const selectStageEvent = useCallback((slug: string, updateUrl = true, enterScene = true) => {
     setActiveEventSlug(slug);
-    setStageMode('scene');
+    if (enterScene) {
+      setStageMode('scene');
+    }
     if (updateUrl && typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#/events/${slug}`);
     }
