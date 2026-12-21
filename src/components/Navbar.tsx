@@ -15,6 +15,7 @@ import { SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { useAppState } from '../context/AppStateContext';
 import { GlyphMark } from './GlyphMark';
 import { ScrambleText } from '../utils/motionHelpers';
+import { sfx } from '../utils/sfx.js';
 
 const NAV_ITEMS = [
   { label: 'Opener', target: 'opener' },
@@ -97,7 +98,10 @@ export const Navbar: React.FC = () => {
           <div className="hidden lg:flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setTerminalOpen(true)}
+              onClick={() => {
+                sfx.playCommsMsg();
+                setTerminalOpen(true);
+              }}
               data-cursor-label="SHELL"
               className="px-2.5 py-2 text-xs font-mono-hud uppercase tracking-wider border border-[#00F0FF]/40 bg-[#0B0F14] text-[#00F0FF] hover:bg-[#00F0FF]/10 transition-colors min-h-[44px] flex items-center gap-1.5"
               title="Open Jack-In command terminal (Ctrl+K or `)"
@@ -153,7 +157,7 @@ export const Navbar: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             data-cursor-label="REGISTER"
-            className="chamfer-btn px-4 py-2.5 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-display text-sm uppercase tracking-wider min-h-[44px] flex items-center gap-1.5 shadow-[0_0_18px_rgba(255,46,136,0.45)] transition-all shrink-0"
+            className="cyber-btn cyber-btn-magenta cyber-btn-compact font-display uppercase tracking-wider shrink-0"
           >
             <span>Register</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -193,6 +197,7 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => {
                 setMobileOpen(false);
+                sfx.playCommsMsg();
                 setTerminalOpen(true);
               }}
               className="px-2 py-2.5 text-xs font-mono-hud uppercase border border-[#00F0FF]/40 bg-[#0B0F14] text-[#00F0FF] min-h-[44px] flex items-center justify-center gap-1"

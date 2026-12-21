@@ -1,12 +1,63 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronDown, ExternalLink } from 'lucide-react';
-import { SITE_CONFIG } from '../data/config';
+import { EVENT_SPAN, SITE_CONFIG } from '../data/config';
 import { useAppState } from '../context/AppStateContext';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
-import { OpenerCountdownBlock } from '../components/OpenerCountdownBlock';
 import { MagneticButton } from '../utils/motionHelpers';
 import { OpenerDepthCanvas } from '../components/OpenerDepthCanvas';
+
+interface TimeLeft {
+  d: string;
+  h: string;
+  m: string;
+  s: string;
+}
+
+function getTimeLeft(): TimeLeft {
+  const diff = Math.max(0, new Date(SITE_CONFIG.eventStartIso).getTime() - Date.now());
+  const totalSecs = Math.floor(diff / 1000);
+  const days = Math.floor(totalSecs / 86400);
+  const hours = Math.floor((totalSecs % 86400) / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  return {
+    d: String(days).padStart(2, '0'),
+    h: String(hours).padStart(2, '0'),
+    m: String(mins).padStart(2, '0'),
+    s: String(secs).padStart(2, '0'),
+  };
+}
+
+const InlineBottomCountdown: React.FC = () => {
+  const [left, setLeft] = useState<TimeLeft>(getTimeLeft);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setLeft(getTimeLeft()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="flex items-center gap-3 font-mono-hud text-xs sm:text-sm tabular-nums whitespace-nowrap">
+      <span>
+        <span className="text-[#00F0FF] font-bold">D</span>{' '}
+        <span className="text-[#FFEC00] font-bold">{left.d}</span>
+      </span>
+      <span>
+        <span className="text-[#00F0FF] font-bold">H</span>{' '}
+        <span className="text-[#FFEC00] font-bold">{left.h}</span>
+      </span>
+      <span>
+        <span className="text-[#00F0FF] font-bold">M</span>{' '}
+        <span className="text-[#FFEC00] font-bold">{left.m}</span>
+      </span>
+      <span>
+        <span className="text-[#00F0FF] font-bold">S</span>{' '}
+        <span className="text-[#FFEC00] font-bold">{left.s}</span>
+      </span>
+    </div>
+  );
+};
 
 function canRunWebgl(): boolean {
   if (typeof window === 'undefined') return false;
@@ -255,35 +306,57 @@ export const Opener: React.FC = () => {
         )}
       </div>
 
-      {/* LAYER 1 (z-30): Cyberpunk Title + V4-1 Opener Countdown Block in Left Column */}
+      {/* LAYER 1 (z-30): Centered Cyberpunk Title + Supporting Tagline with Subtle Radial Scrim */}
       <div
-        className={`relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pt-4 sm:pt-8 pointer-events-auto transition-opacity duration-500 flex-1 flex flex-col justify-between pb-4 ${
+        className={`relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pointer-events-none transition-opacity duration-500 flex-1 flex flex-col items-center justify-center ${
           titleBuilt ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="w-full max-w-[92vw] sm:max-w-[580px] lg:max-w-[660px]">
-          {titleBuilt && (
-            <CyberpunkTitle
-              text="CYBERKAVACH"
-              subText="2026"
-              katakana="サイバーカヴァチ • 2026"
-              editionBadge="PCCOE EDITION"
-              variant="dawn"
-              slamOnMount
-              showMosaicBottom
-              mosaicProgress={mosaicProgress}
-              onSlamStage={(stage) => {
-                if (stage === 'mid' && !fxPaused && !reducedMotion) {
-                  setFlashActive(true);
-                  window.setTimeout(() => setFlashActive(false), 85);
-                }
-              }}
-            />
-          )}
-        </div>
+        <div className="relative w-full max-w-[92vw] sm:max-w-[620px] lg:max-w-[700px] flex flex-col items-center text-center py-6 px-4">
+          {/* Subtle dark radial scrim behind centered lockup */}
+          <div
+            aria-hidden="true"
+            className="absolute -inset-x-10 -inset-y-8 -z-10 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, rgba(5,6,8,0.72) 0%, rgba(5,6,8,0.38) 54%, transparent 82%)',
+            }}
+          />
 
-        {/* V4-1 Isolated Opener Countdown Block (zero hover vibration, zero re-renders on tick) */}
-        <OpenerCountdownBlock visible={hudVisible} />
+          <div className="w-full pointer-events-auto">
+            {titleBuilt && (
+              <CyberpunkTitle
+                text="CYBERKAVACH"
+                subText="2026"
+                katakana="サイバーカヴァチ • 2026"
+                editionBadge="PCCOE EDITION"
+                variant="dawn"
+                slamOnMount
+                showMosaicBottom
+                mosaicProgress={mosaicProgress}
+                onSlamStage={(stage) => {
+                  if (stage === 'mid' && !fxPaused && !reducedMotion) {
+                    setFlashActive(true);
+                    window.setTimeout(() => setFlashActive(false), 85);
+                  }
+                }}
+              />
+            )}
+          </div>
+
+          <div
+            className={`mt-4 flex flex-col items-center gap-1 transition-opacity duration-500 ${
+              hudVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <p className="cyber-subtitle text-base sm:text-xl">
+              {EVENT_SPAN.headline}
+            </p>
+            <p className="cyber-subtitle text-xs sm:text-sm opacity-90">
+              {EVENT_SPAN.label} &bull; {SITE_CONFIG.taglineSecondary}
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Single soft <100ms slam flash */}
@@ -291,29 +364,31 @@ export const Opener: React.FC = () => {
         <div aria-hidden="true" className="fixed inset-0 z-30 pointer-events-none bg-[#FCEE0A]/25" />
       )}
 
-      {/* LAYER 3 (z-30): Slim Bottom HUD Bar (Date, Venue & Actions; D/H/M/S moved to countdown block) */}
+      {/* LAYER 3 (z-30): Compact Single-Line Bottom Strip (Inline D/H/M/S + Dates + Actions) */}
       <div
         className={`relative z-30 w-full border-t border-white/20 bg-[#050608]/92 backdrop-blur-md transition-all duration-500 ${
           hudVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
+            <InlineBottomCountdown />
+            <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-white/20" />
             <span className="font-mono-hud text-xs text-[#FFEC00] uppercase tracking-wider">
               {SITE_CONFIG.datesDisplay}
             </span>
-            <span className="font-mono-hud text-xs text-[#A6B4C4] border-l border-white/15 pl-3">
-              PCCOE, Pune &bull; IST
+            <span className="hidden md:inline font-mono-hud text-xs text-[#A6B4C4]">
+              &bull; PCCOE, Pune
             </span>
           </div>
 
           {/* Right Actions: Dawn/Night toggle + Direct Register + JACK IN scroll cue */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setDawnLocked((v) => !v)}
               title="Toggle Night / Yellow Dawn (Shortcut: N)"
-              className="px-3 py-2 border border-[#00F0FF]/45 bg-[#0B0F14] hover:border-[#FCEE0A] text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] cursor-pointer hidden sm:inline-flex items-center gap-1.5"
+              className="cyber-btn cyber-btn-ghost cyber-btn-compact font-mono-hud uppercase tracking-wider hidden sm:inline-flex"
             >
               <span>{dawnLocked ? 'DAWN' : 'NIGHT'}</span>
               <span className="text-[10px] text-[#A6B4C4]">[N]</span>
@@ -323,7 +398,7 @@ export const Opener: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               data-cursor-label="OPEN"
-              className="chamfer-btn px-4 py-2 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-cyber text-xs sm:text-sm uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5 cursor-pointer shadow-[0_0_16px_rgba(255,46,136,0.45)]"
+              className="cyber-btn cyber-btn-magenta flex-1 sm:flex-initial font-cyber uppercase tracking-wider"
             >
               <span>REGISTER</span>
               <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -333,7 +408,7 @@ export const Opener: React.FC = () => {
               type="button"
               cursorLabel="OPEN"
               onClick={() => scrollToSection('briefing')}
-              className="chamfer-btn px-4 py-2 border border-[#00F0FF]/60 bg-[#0B0F14] hover:bg-[#00F0FF]/15 text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5 cursor-pointer"
+              className="cyber-btn cyber-btn-ghost flex-1 sm:flex-initial font-mono-hud uppercase tracking-wider"
             >
               <span>JACK IN</span>
               <ChevronDown className="w-4 h-4" aria-hidden="true" />

@@ -41,7 +41,7 @@ export const Footer: React.FC = () => {
           </div>
           <p className="text-base text-[#EEF2F6] font-medium">{SITE_CONFIG.taglinePrimary}</p>
           <p className="text-sm text-[#A6B4C4]">
-            {SITE_CONFIG.taglineTertiary} &middot; {SITE_CONFIG.venueAddress}
+            {SITE_CONFIG.datesDisplay} &bull; {SITE_CONFIG.venueAddress}
           </p>
         </div>
 

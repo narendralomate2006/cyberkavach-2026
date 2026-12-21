@@ -39,7 +39,7 @@ export const EVENTS: CyberEvent[] = [
     order: 1,
     title: 'Inauguration',
     districtName: 'Gate Opening',
-    pitch: 'Opening ceremonial keynote booting the two-day CyberKavach grid at PCCOE.',
+    pitch: 'Opening ceremonial keynote booting the month-long CyberKavach grid at PCCOE.',
     guideLines: [
       'System cold-boot starts here. Grab your operator badge early.',
       'Opening signal goes out across all nine Night City districts.',
@@ -287,7 +287,7 @@ export const EVENTS: CyberEvent[] = [
     pitch: 'Closing ceremony, winners recognition, and final CyberKavach 2026 sign-off.',
     guideLines: [
       'All districts reporting in—time to tally scores and crown the crew.',
-      'Two days in the yellow dawn, and every packet counted.',
+      'A full month in the yellow dawn, and every packet counted.',
       'Stand by for prizes, credits, and the next OWASP PCCOE drop.',
     ],
     guideCharacter: 'crew',

@@ -87,7 +87,7 @@ export const CrewAndContact: React.FC = () => {
                     'noopener,noreferrer'
                   );
                 }}
-                className="chamfer-btn w-full sm:w-auto lg:w-full px-5 py-3 bg-[#FCEE0A] hover:bg-[#fff34d] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[48px] inline-flex items-center justify-center gap-2 cursor-pointer shadow-[0_0_24px_rgba(252,238,10,0.3)]"
+                className="cyber-btn cyber-btn-primary w-full sm:w-auto lg:w-full font-cyber uppercase tracking-wider min-h-[48px]"
               >
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
                 <span>PARTNER WITH US</span>
@@ -98,7 +98,7 @@ export const CrewAndContact: React.FC = () => {
                   href={SITE_CONFIG.sponsorshipBrochureUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="chamfer-btn w-full sm:w-auto lg:w-full px-5 py-3 border border-[#00F0FF]/55 bg-[#050608] hover:bg-[#00F0FF]/15 text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center justify-center gap-2 transition-colors"
+                  className="cyber-btn cyber-btn-ghost w-full sm:w-auto lg:w-full font-mono-hud uppercase tracking-wider"
                 >
                   <span>CHAPTER UPDATES</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

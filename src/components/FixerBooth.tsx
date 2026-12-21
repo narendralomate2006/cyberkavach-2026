@@ -11,7 +11,6 @@ import {
   Radio,
   Send,
 } from 'lucide-react';
-import { CHARACTER_ASSETS } from '../data/assets';
 import {
   ACTIVE_CHANNELS,
   CONTACT_EMAIL,
@@ -22,8 +21,8 @@ import { SITE_CONFIG } from '../data/config';
 import { isTodo } from '../data/helpers';
 import { FIXER_LINES } from '../data/fixerLines';
 import { useAppState } from '../context/AppStateContext';
-import { audioEngine } from '../utils/audioEngine';
-import { CharacterLayer } from './CharacterLayer';
+import { sfx } from '../utils/sfx.js';
+import { CharacterHoloStage } from './CharacterHoloStage';
 import { CyberHeading } from './CyberpunkTitle';
 
 const PRIMARY_IDS = new Set(['discord', 'whatsapp-channel', 'instagram', 'linkedin', 'email']);
@@ -38,7 +37,7 @@ function toHexPreview(text: string): string {
 }
 
 export const FixerBooth: React.FC = () => {
-  const { fxPaused, reducedMotion, soundEnabled } = useAppState();
+  const { fxPaused, reducedMotion } = useAppState();
 
   const primaryShards = useMemo(
     () => ACTIVE_CHANNELS.filter((c) => PRIMARY_IDS.has(c.id)),
@@ -95,7 +94,7 @@ export const FixerBooth: React.FC = () => {
   }, [activeQrChannel]);
 
   const insertShard = (shard: NetworkChannel) => {
-    audioEngine.playUiBlip(soundEnabled, 880);
+    sfx.playUiSwitch();
     setActiveShard(shard);
     setLineIdx((prev) => (prev + 1) % FIXER_LINES.length);
     if (!reducedMotion && !fxPaused) {
@@ -112,6 +111,7 @@ export const FixerBooth: React.FC = () => {
   const handleCopy = async (text: string, id: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      sfx.playCommsMsg();
       setCopiedId(id);
       showToast('Copied to clipboard');
       window.setTimeout(() => setCopiedId(null), 1800);
@@ -184,7 +184,7 @@ export const FixerBooth: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                audioEngine.playUiBlip(soundEnabled, 660);
+                sfx.playUiSwitch();
                 setLineIdx((prev) => (prev + 1) % FIXER_LINES.length);
               }}
               className="panel-hud self-start max-w-md p-3.5 text-left border-l-4 border-[#F29A2E] mb-3 cursor-pointer hover:border-[#00F0FF] transition-colors z-30"
@@ -198,16 +198,14 @@ export const FixerBooth: React.FC = () => {
               </p>
             </button>
 
-            {/* Maine cropped at belt by counter (items-start keeps head/face fully visible) */}
-            <div className="relative h-[340px] sm:h-[390px] flex items-start justify-center lg:justify-start lg:pl-12 overflow-hidden">
-              <CharacterLayer
-                character={CHARACTER_ASSETS.maine}
-                mood="night-neon"
-                rimSide="left"
-                depth="front"
-                heightClass="h-[440px] sm:h-[510px]"
-                onSelect={() => setLineIdx((prev) => (prev + 1) % FIXER_LINES.length)}
-                showHoverTag={false}
+            {/* Maine in autonomous Sandevistan pseudo-3D behind counter */}
+            <div className="relative h-[360px] sm:h-[410px] flex items-end justify-center lg:justify-start lg:pl-4 overflow-hidden">
+              <CharacterHoloStage
+                character="maine"
+                accentHex="#F29A2E"
+                showInfoCard={false}
+                heightClass="h-[360px] sm:h-[410px]"
+                onTalk={() => setLineIdx((prev) => (prev + 1) % FIXER_LINES.length)}
               />
             </div>
 
@@ -327,7 +325,7 @@ export const FixerBooth: React.FC = () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${activeShard.name} — ${activeShard.description}`}
-                      className="chamfer-btn px-4 py-2.5 bg-[#FFEC00] hover:bg-[#fff34d] text-[#050608] font-cyber text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5"
+                      className="cyber-btn cyber-btn-primary w-full sm:w-auto font-cyber uppercase tracking-wider"
                     >
                       <span>OPEN</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -400,9 +398,12 @@ export const FixerBooth: React.FC = () => {
               href={gmailTransmitUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => showToast('Signal ready — opening compose')}
+              onClick={() => {
+                sfx.playCommsMsg();
+                showToast('Signal ready — opening compose');
+              }}
               aria-label={`Transmit message via Gmail to ${CONTACT_EMAIL}`}
-              className="chamfer-btn px-4 py-2.5 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-cyber text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5"
+              className="cyber-btn cyber-btn-magenta w-full sm:w-auto font-cyber uppercase tracking-wider"
             >
               <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>TRANSMIT</span>

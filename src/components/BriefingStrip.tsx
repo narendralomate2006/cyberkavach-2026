@@ -16,8 +16,8 @@ const MARQUEE_TOKENS = [
 
 const BRIEFING_COUNTERS = [
   { num: '09', label: 'NIGHT CITY EVENTS', accent: '#FCEE0A' },
-  { num: '02', label: 'DAYS ON THE GRID', accent: '#00F0FF' },
-  { num: '01', label: 'CAMPUS TAKEOVER · PCCOE', accent: '#FF2E88' },
+  { num: '30', label: 'DAYS ON THE GRID', accent: '#00F0FF' },
+  { num: '01', label: 'MONTH-LONG TAKEOVER • PCCOE', accent: '#FF2E88' },
 ];
 
 export const BriefingStrip: React.FC = () => {
@@ -50,11 +50,11 @@ export const BriefingStrip: React.FC = () => {
       {/* Main Concise Statement + 3 Counters */}
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-7 space-y-3">
-          <div className="font-mono-hud text-xs text-[#FCEE0A] uppercase tracking-[0.2em]">
+          <div className="cyber-subtitle text-xs sm:text-sm">
             {SITE_CONFIG.organiser}
           </div>
           <CyberHeading as="h2" sizeClass="text-3xl sm:text-5xl">
-            TWO DAYS OF SECURITY &amp; EXPLOITS
+            MONTH-LONG SECURITY &amp; EXPLOITS
           </CyberHeading>
         </div>
 

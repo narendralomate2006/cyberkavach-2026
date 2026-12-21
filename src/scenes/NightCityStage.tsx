@@ -6,7 +6,6 @@ import {
   ExternalLink,
   FileText,
   Map as MapIcon,
-  MessageSquare,
   Radio,
   X,
   Zap,
@@ -17,13 +16,12 @@ import { ACTIVE_CHANNELS, CONTACT_EMAIL, GMAIL_COMPOSE_URL, SOCIAL_ONLY_CHANNELS
 import { SITE_CONFIG } from '../data/config';
 import { isTodo } from '../data/helpers';
 import { useAppState } from '../context/AppStateContext';
-import { CharacterLayer } from '../components/CharacterLayer';
-import { CyberStageBackdrop } from '../components/CyberStageBackdrop';
+import { CharacterHoloStage } from '../components/CharacterHoloStage';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
 import { CruiseNightCity } from '../components/CruiseNightCity';
-import { FilmBurnWipe, MagneticButton, ScrambleText } from '../utils/motionHelpers';
+import { FilmBurnWipe, MagneticButton } from '../utils/motionHelpers';
 import { getGoogleCalendarUrl } from '../utils/icsExport';
-import { audioEngine } from '../utils/audioEngine';
+import { sfx } from '../utils/sfx.js';
 
 const CHAR_LABELS: Record<CyberEvent['guideCharacter'], string> = {
   david: 'DAVID MARTINEZ',
@@ -58,7 +56,6 @@ export const NightCityStage: React.FC = () => {
     selectStageEvent,
     selectedEvents,
     openJackInWithEvent,
-    soundEnabled,
     fxPaused,
     reducedMotion,
   } = useAppState();
@@ -92,7 +89,7 @@ export const NightCityStage: React.FC = () => {
 
   const triggerWipeAndSelect = useCallback(
     (slug: string, updateUrl = true) => {
-      audioEngine.playUiBlip(soundEnabled, 740);
+      sfx.playUiSwitch();
       if (!fxPaused && !reducedMotion) {
         setWipeActive(true);
         setSlidingIn(true);
@@ -106,11 +103,11 @@ export const NightCityStage: React.FC = () => {
       }
       setBriefingOpen(false);
     },
-    [fxPaused, reducedMotion, selectStageEvent, soundEnabled]
+    [fxPaused, reducedMotion, selectStageEvent]
   );
 
   const returnToMap = useCallback(() => {
-    audioEngine.playUiBlip(soundEnabled, 520);
+    sfx.playUiSwitch();
     setBriefingOpen(false);
     if (!fxPaused && !reducedMotion) {
       setWipeActive(true);
@@ -119,7 +116,7 @@ export const NightCityStage: React.FC = () => {
     } else {
       setStageMode('map');
     }
-  }, [fxPaused, reducedMotion, setStageMode, soundEnabled]);
+  }, [fxPaused, reducedMotion, setStageMode]);
 
   const stepEvent = useCallback(
     (dir: -1 | 1) => {
@@ -163,7 +160,7 @@ export const NightCityStage: React.FC = () => {
   }, [stageMode, briefingOpen, stepEvent, triggerWipeAndSelect]);
 
   const cycleCharacterLine = () => {
-    audioEngine.playUiBlip(soundEnabled, 920);
+    sfx.playUiSwitch();
     setGuideLineIdx((prev) => ({
       ...prev,
       [activeEvent.slug]: ((prev[activeEvent.slug] || 0) + 1) % activeEvent.guideLines.length,
@@ -257,7 +254,7 @@ export const NightCityStage: React.FC = () => {
           <button
             type="button"
             onClick={returnToMap}
-            className="chamfer-btn px-3.5 py-2 border border-[#FCEE0A]/60 bg-[#050608]/85 hover:bg-[#FCEE0A] hover:text-[#050608] text-[#FCEE0A] font-mono-hud text-xs uppercase tracking-wider min-h-[40px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="cyber-btn cyber-btn-ghost-yellow cyber-btn-compact font-mono-hud uppercase tracking-wider"
           >
             <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
             <span>CITY MAP</span>
@@ -333,7 +330,7 @@ export const NightCityStage: React.FC = () => {
                   0{activeEvent.order}
                 </span>
                 <div>
-                  <div className="font-mono-hud text-xs uppercase tracking-[0.2em] text-[#00F0FF]">
+                  <div className="cyber-subtitle text-sm sm:text-base">
                     {activeEvent.districtName}
                   </div>
                   {activeEvent.isFlagship && (
@@ -452,7 +449,7 @@ export const NightCityStage: React.FC = () => {
                   type="button"
                   cursorLabel="JACK IN"
                   onClick={() => openJackInWithEvent(activeEvent.slug)}
-                  className="chamfer-btn px-5 py-2.5 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[44px] inline-flex items-center gap-2 shadow-[0_0_20px_rgba(255,46,136,0.45)] cursor-pointer"
+                  className="cyber-btn cyber-btn-magenta w-full sm:w-auto font-cyber uppercase tracking-wider"
                 >
                   <Zap className="w-4 h-4" aria-hidden="true" />
                   <span>{isAlreadySelected ? 'IN QUEUE · OPEN' : 'JACK IN'}</span>
@@ -463,7 +460,7 @@ export const NightCityStage: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="OPEN"
-                  className="chamfer-btn px-4 py-2.5 border border-[#00F0FF]/50 bg-[#0B0F14] hover:bg-[#00F0FF]/15 text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="cyber-btn cyber-btn-ghost w-full sm:w-auto font-mono-hud uppercase tracking-wider"
                 >
                   <CalendarPlus className="w-4 h-4" aria-hidden="true" />
                   <span>ADD TO CALENDAR</span>
@@ -472,74 +469,35 @@ export const NightCityStage: React.FC = () => {
 
                 <button
                   type="button"
-                  onClick={() => setBriefingOpen(true)}
-                  className="chamfer-btn px-4 py-2.5 border border-white/25 bg-[#0B0F14] hover:border-[#FCEE0A] text-white font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  onClick={() => {
+                    sfx.playCommsMsg();
+                    setBriefingOpen(true);
+                  }}
+                  className="cyber-btn cyber-btn-ghost-yellow w-full sm:w-auto font-mono-hud uppercase tracking-wider"
                 >
-                  <FileText className="w-4 h-4 text-[#FCEE0A]" aria-hidden="true" />
+                  <FileText className="w-4 h-4" aria-hidden="true" />
                   <span>BRIEFING</span>
                 </button>
               </div>
             </div>
 
-            {/* Right 55% (7 cols): Animated Holographic Stage HUD + Large Guide Character */}
-            <div className="lg:col-span-6 xl:col-span-7 relative h-[360px] sm:h-[440px] lg:h-[560px] flex items-end justify-center">
-              {/* Animated Orbital Reticle, 3D Grid Floor & Spectrum Bars filling right space */}
-              <CyberStageBackdrop
-                accentHex={activeEvent.accentHex}
-                districtTag={activeEvent.districtName}
-              />
-
-              {/* Atmospheric Glow Behind Character (<=15% opacity) */}
+            {/* Right 55% (7 cols): Sandevistan 4-Layer Pseudo-3D Character Showcase */}
+            <div className="lg:col-span-6 xl:col-span-7 relative flex items-end justify-center">
               <div
-                aria-hidden="true"
-                className="absolute inset-x-10 bottom-6 h-56 rounded-full blur-3xl opacity-15 pointer-events-none"
-                style={{
-                  background: `radial-gradient(circle, ${activeEvent.accentHex} 0%, transparent 72%)`,
-                }}
-              />
-
-              {/* Interactive Guide Cutout */}
-              <div
-                className={`relative h-[88%] w-full flex items-end justify-center transition-transform duration-300 ${
+                className={`w-full transition-transform duration-300 ${
                   slidingIn && !fxPaused && !reducedMotion
                     ? 'translate-x-4'
                     : 'translate-x-0'
                 }`}
               >
-                <CharacterLayer
-                  character={getCharacterAsset(activeEvent.guideCharacter)}
-                  mood={activeEvent.mood}
-                  rimSide="left"
-                  depth="front"
-                  heightClass="h-[330px] sm:h-[410px] lg:h-[510px]"
-                  onSelect={cycleCharacterLine}
-                  showHoverTag={false}
+                <CharacterHoloStage
+                  character={activeEvent.guideCharacter}
+                  eventKey={activeEvent.slug}
+                  accentHex={activeEvent.accentHex}
+                  speechLine={currentLine}
+                  onTalk={cycleCharacterLine}
                 />
               </div>
-
-              {/* Fog bottom gradient hiding torso crop */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#050608] via-[#050608]/85 to-transparent z-10"
-              />
-
-              {/* Interactive Character Speech Bubble */}
-              <button
-                type="button"
-                onClick={cycleCharacterLine}
-                data-cursor-label="TALK"
-                className="panel-plate absolute bottom-6 left-2 right-2 sm:left-6 sm:right-auto sm:max-w-md z-20 p-3.5 text-left border-l-4 border-[#FCEE0A] hover:border-[#00F0FF] transition-colors cursor-pointer shadow-2xl"
-              >
-                <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="font-mono-hud text-xs font-bold text-[#FCEE0A] uppercase tracking-wider flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#00F0FF]" aria-hidden="true" />
-                    <ScrambleText text={CHAR_LABELS[activeEvent.guideCharacter]} trigger={activeEvent.slug} />
-                  </span>
-                </div>
-                <p className="text-sm sm:text-base text-[#EEF2F6] leading-snug">
-                  &ldquo;{currentLine}&rdquo;
-                </p>
-              </button>
             </div>
           </div>
 
@@ -678,7 +636,7 @@ export const NightCityStage: React.FC = () => {
                   setBriefingOpen(false);
                   openJackInWithEvent(activeEvent.slug);
                 }}
-                className="chamfer-btn flex-1 px-4 py-3 bg-[#FF2E88] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[44px] cursor-pointer"
+                className="cyber-btn cyber-btn-magenta flex-1 w-full sm:w-auto font-cyber uppercase tracking-wider"
               >
                 JACK IN NOW
               </button>
@@ -686,7 +644,7 @@ export const NightCityStage: React.FC = () => {
                 href={SITE_CONFIG.mainRegistrationUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="chamfer-btn px-4 py-3 border border-[#00F0FF]/50 bg-[#0B0F14] text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[44px] inline-flex items-center gap-1.5"
+                className="cyber-btn cyber-btn-ghost w-full sm:w-auto font-mono-hud uppercase tracking-wider"
               >
                 <span>REGISTER</span>
                 <ExternalLink className="w-3.5 h-3.5" />

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { SITE_CONFIG } from '../data/config';
 import { EVENTS } from '../data/events';
+import { sfx } from '../utils/sfx.js';
 
 export type SplashPhase = 'sound-gate' | 'cinematic' | 'done';
 export type StageMode = 'map' | 'scene';
@@ -64,6 +65,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     try {
+      const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+      if (saved !== null) return saved === 'true';
       return sessionStorage.getItem(SOUND_STORAGE_KEY) === 'true';
     } catch {
       return false;
@@ -159,11 +162,22 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, [initialSlug]);
 
+  useEffect(() => {
+    sfx.setMuted(!soundEnabled);
+    try {
+      localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
+    } catch {
+      // ignore
+    }
+  }, [soundEnabled]);
+
   const toggleFxPaused = useCallback(() => setFxPaused((p) => !p), []);
 
   const setSoundChoice = useCallback((enabled: boolean) => {
     setSoundEnabled(enabled);
+    sfx.setMuted(!enabled);
     try {
+      localStorage.setItem(SOUND_STORAGE_KEY, String(enabled));
       sessionStorage.setItem(SOUND_STORAGE_KEY, String(enabled));
     } catch {
       // ignore
@@ -173,7 +187,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const toggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev;
+      sfx.setMuted(!next);
       try {
+        localStorage.setItem(SOUND_STORAGE_KEY, String(next));
         sessionStorage.setItem(SOUND_STORAGE_KEY, String(next));
       } catch {
         // ignore
@@ -240,6 +256,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (slug) {
       setSelectedEvents((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
     }
+    sfx.playCommsMsg();
     setJackInOpen(true);
   }, []);
 

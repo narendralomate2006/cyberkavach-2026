@@ -10,12 +10,12 @@ import {
   Zap,
 } from 'lucide-react';
 import { EVENTS, type CyberEvent } from '../data/events';
-import { CHARACTER_ASSETS } from '../data/assets';
 import { SITE_CONFIG } from '../data/config';
 import { isTodo } from '../data/helpers';
 import { useAppState } from '../context/AppStateContext';
 import { getGoogleCalendarUrl } from '../utils/icsExport';
-import { CharacterLayer } from '../components/CharacterLayer';
+import { sfx } from '../utils/sfx.js';
+import { CharacterHoloStage } from '../components/CharacterHoloStage';
 import { CyberHeading } from '../components/CyberpunkTitle';
 import { CyberStageBackdrop } from '../components/CyberStageBackdrop';
 import { EmailActions } from '../components/EmailActions';
@@ -31,7 +31,7 @@ const DAY1_SLUGS = new Set([
 
 const TimelineCard: React.FC<{
   ev: CyberEvent;
-  dayTag: 'DAY 1' | 'DAY 2';
+  dayTag: 'PHASE 1' | 'PHASE 2';
   selected: boolean;
   isActiveSpotlight: boolean;
   onFocus: () => void;
@@ -86,7 +86,7 @@ const TimelineCard: React.FC<{
             )}
           </div>
 
-          <h3 className="font-display text-xl sm:text-2xl text-white uppercase tracking-wide">
+          <h3 className="cyber-title text-xl sm:text-2xl">
             {ev.title}
           </h3>
         </div>
@@ -104,10 +104,8 @@ const TimelineCard: React.FC<{
             type="button"
             onClick={onToggle}
             aria-pressed={selected}
-            className={`px-3 py-2 text-xs font-mono-hud uppercase min-h-[40px] inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
-              selected
-                ? 'bg-[#0CFF0E] text-[#050608] border-[#0CFF0E] font-bold'
-                : 'bg-[#0B0F14] text-[#FCEE0A] border-[#FCEE0A]/45 hover:bg-[#FCEE0A]/15'
+            className={`cyber-btn cyber-btn-compact font-mono-hud uppercase ${
+              selected ? 'cyber-btn-primary' : 'cyber-btn-ghost-yellow'
             }`}
           >
             {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -139,7 +137,7 @@ export const TimelineAndJackIn: React.FC = () => {
     reducedMotion,
   } = useAppState();
 
-  const [activeDayBadge, setActiveDayBadge] = useState<'DAY 1' | 'DAY 2'>('DAY 1');
+  const [activeDayBadge, setActiveDayBadge] = useState<'PHASE 1' | 'PHASE 2'>('PHASE 1');
   const [showMobileFab, setShowMobileFab] = useState(false);
   const [spotlightSlug, setSpotlightSlug] = useState<string>(EVENTS[0].slug);
   const day2MarkerRef = useRef<HTMLDivElement | null>(null);
@@ -173,7 +171,7 @@ export const TimelineAndJackIn: React.FC = () => {
     if (!day2MarkerRef.current) return;
     const obs = new IntersectionObserver(
       ([entry]) => {
-        setActiveDayBadge(entry.isIntersecting || entry.boundingClientRect.top < 260 ? 'DAY 2' : 'DAY 1');
+        setActiveDayBadge(entry.isIntersecting || entry.boundingClientRect.top < 260 ? 'PHASE 2' : 'PHASE 1');
       },
       { threshold: 0.1 }
     );
@@ -183,11 +181,7 @@ export const TimelineAndJackIn: React.FC = () => {
 
   const queuedObjects = EVENTS.filter((ev) => selectedEvents.includes(ev.slug));
   const spotlightEvent = EVENTS.find((ev) => ev.slug === spotlightSlug) || EVENTS[0];
-  const spotlightAsset =
-    spotlightEvent.guideCharacter === 'crew'
-      ? CHARACTER_ASSETS.david
-      : CHARACTER_ASSETS[spotlightEvent.guideCharacter];
-  const spotlightDay = DAY1_SLUGS.has(spotlightEvent.slug) ? 'DAY 1' : 'DAY 2';
+  const spotlightDay = DAY1_SLUGS.has(spotlightEvent.slug) ? 'PHASE 1' : 'PHASE 2';
   const inspectEventInStage = (slug: string) => {
     selectStageEvent(slug, true);
     scrollToSection('night-city');
@@ -220,7 +214,11 @@ export const TimelineAndJackIn: React.FC = () => {
               layout={!reducedMotion && !fxPaused}
               transition={{ duration: 0.2 }}
               type="button"
-              onClick={() => toggleSelectedEvent(ev.slug)}
+              onClick={() => {
+                if (!isIn) sfx.playCommsMsg();
+                else sfx.playUiSwitch();
+                toggleSelectedEvent(ev.slug);
+              }}
               className={`px-3 py-1.5 font-mono-hud text-xs uppercase border min-h-[38px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 isIn
                   ? 'bg-[#00F0FF] text-[#050608] border-[#00F0FF] font-bold'
@@ -230,7 +228,7 @@ export const TimelineAndJackIn: React.FC = () => {
               <span>0{ev.order}</span>
               <span>{ev.title}</span>
               <span className={`text-[10px] px-1 ${isIn ? 'bg-[#050608]/20' : 'text-[#A6B4C4]/75'}`}>
-                {isDay1 ? 'D1' : 'D2'}
+                {isDay1 ? 'P1' : 'P2'}
               </span>
             </motion.button>
           );
@@ -242,12 +240,12 @@ export const TimelineAndJackIn: React.FC = () => {
         <div className="p-3 bg-[#050608]/80 border border-white/10 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[11px]">
             <span className="text-[#00F0FF]">
-              DAY 1: {queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length} &bull; DAY 2:{' '}
+              PHASE 1: {queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length} &bull; PHASE 2:{' '}
               {queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length}
             </span>
             {(queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length > 1 ||
               queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length > 1) && (
-              <span className="text-[#FCEE0A]">SAME-DAY TRACKS QUEUED</span>
+              <span className="text-[#FCEE0A]">SAME-PHASE TRACKS QUEUED</span>
             )}
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -266,7 +264,10 @@ export const TimelineAndJackIn: React.FC = () => {
                   <button
                     type="button"
                     aria-label={`Remove ${ev.title}`}
-                    onClick={() => toggleSelectedEvent(ev.slug)}
+                    onClick={() => {
+                      sfx.playUiSwitch();
+                      toggleSelectedEvent(ev.slug);
+                    }}
                     className="text-[#FF2E88] hover:text-white cursor-pointer ml-1"
                   >
                     &times;
@@ -284,7 +285,7 @@ export const TimelineAndJackIn: React.FC = () => {
           type="button"
           cursorLabel="JACK IN"
           onClick={() => window.open(SITE_CONFIG.mainRegistrationUrl, '_blank', 'noopener,noreferrer')}
-          className="chamfer-btn w-full px-5 py-3 bg-[#FF2E88] hover:bg-[#ff4697] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[48px] flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(255,46,136,0.4)] cursor-pointer"
+          className="cyber-btn cyber-btn-magenta w-full font-cyber uppercase tracking-wider min-h-[48px]"
         >
           <Zap className="w-4 h-4" aria-hidden="true" />
           <span>REGISTER NOW</span>
@@ -295,7 +296,7 @@ export const TimelineAndJackIn: React.FC = () => {
           href={getGoogleCalendarUrl(queuedObjects[0])}
           target="_blank"
           rel="noopener noreferrer"
-          className="chamfer-btn w-full px-5 py-3 border border-[#00F0FF]/55 bg-[#050608] hover:bg-[#00F0FF]/15 text-[#00F0FF] font-mono-hud text-xs uppercase tracking-wider min-h-[46px] flex items-center justify-center gap-2 cursor-pointer transition-colors"
+          className="cyber-btn cyber-btn-ghost w-full font-mono-hud uppercase tracking-wider min-h-[46px]"
         >
           <CalendarPlus className="w-4 h-4" aria-hidden="true" />
           <span>ADD TO GOOGLE CALENDAR ({queuedObjects.length})</span>
@@ -316,11 +317,11 @@ export const TimelineAndJackIn: React.FC = () => {
         <div className="lg:col-span-7 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
             <div>
-              <div className="font-mono-hud text-xs text-[#00F0FF] uppercase tracking-[0.2em]">
+              <div className="cyber-subtitle text-xs sm:text-sm">
                 SCHEDULE &bull; {SITE_CONFIG.datesDisplay}
               </div>
               <CyberHeading as="h2" sizeClass="text-3xl sm:text-4xl">
-                TWO-DAY GRID
+                MONTH-LONG GRID
               </CyberHeading>
             </div>
 
@@ -347,7 +348,7 @@ export const TimelineAndJackIn: React.FC = () => {
                       className="pt-3 pb-1 flex items-center gap-3 font-mono-hud text-xs text-[#FF2E88] uppercase tracking-[0.22em]"
                     >
                       <Layers className="w-4 h-4" aria-hidden="true" />
-                      <span>DAY 2 &bull; CTF &amp; FINALS</span>
+                      <span>PHASE 2 &bull; CTF &amp; FINALS</span>
                     </div>
                   )}
                   <div className="relative">
@@ -358,11 +359,15 @@ export const TimelineAndJackIn: React.FC = () => {
                     />
                     <TimelineCard
                       ev={ev}
-                      dayTag={isDay1 ? 'DAY 1' : 'DAY 2'}
+                      dayTag={isDay1 ? 'PHASE 1' : 'PHASE 2'}
                       selected={selectedEvents.includes(ev.slug)}
                       isActiveSpotlight={spotlightSlug === ev.slug}
                       onFocus={() => setSpotlightSlug(ev.slug)}
-                      onToggle={() => toggleSelectedEvent(ev.slug)}
+                      onToggle={() => {
+                        if (!selectedEvents.includes(ev.slug)) sfx.playCommsMsg();
+                        else sfx.playUiSwitch();
+                        toggleSelectedEvent(ev.slug);
+                      }}
                       onInspect={() => inspectEventInStage(ev.slug)}
                     />
                   </div>
@@ -417,14 +422,13 @@ export const TimelineAndJackIn: React.FC = () => {
                 </button>
               </div>
 
-              <div className="col-span-5 h-48 flex items-end justify-center -mb-5">
-                <CharacterLayer
-                  character={spotlightAsset}
-                  mood="night-neon"
-                  rimSide="left"
-                  depth="front"
-                  heightClass="h-48"
-                  showHoverTag={false}
+              <div className="col-span-5 h-52 flex items-end justify-center -mb-5">
+                <CharacterHoloStage
+                  character={spotlightEvent.guideCharacter}
+                  eventKey={spotlightEvent.slug}
+                  accentHex={spotlightEvent.accentHex}
+                  compact
+                  showInfoCard={false}
                 />
               </div>
             </div>
@@ -454,8 +458,11 @@ export const TimelineAndJackIn: React.FC = () => {
         <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40">
           <button
             type="button"
-            onClick={() => setJackInOpen(true)}
-            className="chamfer-btn w-full px-4 py-3 bg-[#FF2E88] text-[#050608] font-cyber text-sm uppercase tracking-wider min-h-[48px] flex items-center justify-between shadow-[0_0_24px_rgba(255,46,136,0.55)] cursor-pointer"
+            onClick={() => {
+              sfx.playCommsMsg();
+              setJackInOpen(true);
+            }}
+            className="cyber-btn cyber-btn-magenta w-full font-cyber uppercase tracking-wider min-h-[48px] !justify-between"
           >
             <span className="inline-flex items-center gap-2">
               <Zap className="w-4 h-4" aria-hidden="true" />

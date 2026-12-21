@@ -45,17 +45,10 @@ export const CyberHeading: React.FC<{
   accent = 'yellow',
   className = '',
 }) => {
-  const mainColor = accent === 'yellow' ? '#FCEE0A' : '#FFFFFF';
   return (
     <Tag
-      className={`font-cyber uppercase leading-[0.95] tracking-wide ${sizeClass} ${className}`}
-      style={{
-        display: 'inline-block',
-        transform: 'skewX(-12deg)',
-        color: mainColor,
-        WebkitTextStroke: '1px #050608',
-        textShadow: '-2px 0 0 #FF2E88, 3px 3px 0 #00F0FF',
-      }}
+      className={`cyber-title ${sizeClass} ${className}`}
+      style={accent === 'white' ? { color: '#FFFFFF' } : undefined}
     >
       {children}
     </Tag>
@@ -128,9 +121,6 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
   }, [fxPaused, reducedMotion]);
 
   const isDawn = variant === 'dawn';
-  const mainFill = isDawn ? '#06141C' : '#FCEE0A';
-  const bevelPrimary = '#00F0FF';
-  const bevelAccent = '#FF2E88';
   const isHeroLockup = text.toUpperCase() === 'CYBERKAVACH';
 
   const [wordmarkHovered, setWordmarkHovered] = useState(false);
@@ -197,27 +187,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
           </h1>
         ) : (
           <div className="relative inline-block">
-            <div
-              aria-hidden="true"
-              className={`font-cyber uppercase leading-[0.9] whitespace-nowrap pointer-events-none ${sizeClass}`}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                transform: 'skewX(-14deg) translate(4px, 4px)',
-                color: bevelPrimary,
-              }}
-            >
-              {text}
-            </div>
-            <h2
-              className={`relative font-cyber uppercase leading-[0.9] whitespace-nowrap ${sizeClass}`}
-              style={{
-                transform: 'skewX(-14deg)',
-                color: mainFill,
-                WebkitTextStroke: isDawn ? '1px rgba(255,255,255,0.3)' : '1.5px #050608',
-                textShadow: `-2px 0 0 ${bevelAccent}, 2px 2px 0 ${bevelPrimary}`,
-              }}
-            >
+            <h2 className={`cyber-title whitespace-nowrap ${sizeClass}`}>
               {text}
             </h2>
           </div>

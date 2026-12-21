@@ -158,7 +158,7 @@ export function getEventBillboardTexture(ev: CyberEvent, anisotropy = 4): THREE.
   if (ctx) {
     const pad = 56;
     const maxTextW = 1024 - pad * 2;
-    const dayLabel = DAY1_SLUGS.has(ev.slug) ? 'DAY 1' : 'DAY 2';
+    const dayLabel = DAY1_SLUGS.has(ev.slug) ? 'PHASE 1' : 'PHASE 2';
     const codeText = `GIG 0${ev.order} • ${dayLabel}`;
 
     ctx.fillStyle = '#050812';

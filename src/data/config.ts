@@ -25,14 +25,24 @@ export interface SiteConfig {
   creditLine: string;
 }
 
+export const EVENT_SPAN = {
+  label: 'MONTH-LONG EDITION',
+  datesDisplay: 'Dec 2026 – Jan 2027',
+  headline: '9 GIGS. 1 MONTH. NIGHT CITY.',
+  startIso: '2026-12-26T09:00:00+05:30',
+  endIso: '2027-01-25T18:00:00+05:30',
+  phase1Label: 'PHASE 1',
+  phase2Label: 'PHASE 2',
+} as const;
+
 export const SITE_CONFIG: SiteConfig = {
   eventName: 'CyberKavach 2026',
   organiser: 'OWASP Student Chapter, PCCOE Pune',
-  // Unified official CyberKavach 2026 dates: 26–27 December 2026
-  datesDisplay: '26 – 27 Dec 2026',
-  datesConfirmNote: 'Official dates: 26–27 December 2026',
-  eventStartIso: '2026-12-26T09:00:00+05:30',
-  eventEndIso: '2026-12-27T18:00:00+05:30',
+  // Unified month-long CyberKavach 2026 schedule span
+  datesDisplay: EVENT_SPAN.datesDisplay,
+  datesConfirmNote: `Official schedule span: ${EVENT_SPAN.datesDisplay} (${EVENT_SPAN.label})`,
+  eventStartIso: EVENT_SPAN.startIso,
+  eventEndIso: EVENT_SPAN.endIso,
   day1StartTimeIst: 'TODO_DAY1_START_TIME_IST',
   day2EndTimeIst: 'TODO_DAY2_END_TIME_IST',
   venueAddress: 'Pimpri Chinchwad College of Engineering (PCCOE), Pune',

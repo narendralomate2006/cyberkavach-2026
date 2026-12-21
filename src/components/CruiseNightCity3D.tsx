@@ -261,6 +261,8 @@ const StreetCanyon: React.FC<{ fxPaused: boolean; anisotropy: number }> = ({
  * Grounded street-level stop billboard (01-09) mounted to flanking facade.
  * Zero floating primitives, torus rings, or bare cylinders.
  */
+const LANE_STAGGER_X = [-6.2, 0, 6.2] as const;
+
 const GroundedStopBillboard: React.FC<{
   ev: CyberEvent;
   index: number;
@@ -269,28 +271,34 @@ const GroundedStopBillboard: React.FC<{
   onSelect: (slug: string) => void;
 }> = React.memo(({ ev, index, isActive, anisotropy, onSelect }) => {
   const z = -index * ZONE_SPACING;
-  const side = index % 2 === 0 ? -1 : 1;
-  // Offset cleanly inward to sidewalk curb (8.4) so flanking buildings (>= 12.4) never clip
-  const x = side * 8.4;
-  const rotY = side > 0 ? -0.26 : 0.26;
+  // Stagger 01-09 district beacons along left, center, and right of the avenue
+  const x = LANE_STAGGER_X[index % 3];
+  const rotY = x > 1 ? -0.22 : x < -1 ? 0.22 : 0;
+  const baseY = x === 0 ? 5.2 : 4.5;
   const tex = useMemo(() => getEventBillboardTexture(ev, anisotropy), [ev, anisotropy]);
+  const groupRef = useRef<THREE.Group>(null);
   const faceMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const lightRef = useRef<THREE.PointLight>(null);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const k = Math.min(1, delta * 8);
+    if (groupRef.current) {
+      const bob = Math.sin(state.clock.elapsedTime * 1.4 + index * 0.9) * 0.14;
+      groupRef.current.position.y = bob;
+    }
     if (faceMatRef.current) {
-      const targetOpacity = isActive ? 1.0 : 0.82;
+      const targetOpacity = isActive ? 1.0 : 0.84;
       faceMatRef.current.opacity += (targetOpacity - faceMatRef.current.opacity) * k;
     }
     if (lightRef.current) {
-      const targetIntensity = isActive ? 12 : 4;
+      const targetIntensity = isActive ? 14 : 4.5;
       lightRef.current.intensity += (targetIntensity - lightRef.current.intensity) * k;
     }
   });
 
   return (
     <group
+      ref={groupRef}
       position={[x, 0, z]}
       rotation={[0, rotY, 0]}
       onClick={(e) => {
@@ -298,32 +306,29 @@ const GroundedStopBillboard: React.FC<{
         onSelect(ev.slug);
       }}
     >
-      <mesh position={[-2.2, 2.3, -0.18]}>
-        <boxGeometry args={[0.24, 4.6, 0.24]} />
-        <meshStandardMaterial color="#0E1626" metalness={0.6} roughness={0.4} />
-      </mesh>
-      <mesh position={[2.2, 2.3, -0.18]}>
-        <boxGeometry args={[0.24, 4.6, 0.24]} />
-        <meshStandardMaterial color="#0E1626" metalness={0.6} roughness={0.4} />
+      {/* Subtle vertical holographic anchor beam down to wet street */}
+      <mesh position={[0, baseY * 0.5, -0.2]}>
+        <boxGeometry args={[0.08, baseY, 0.08]} />
+        <meshBasicMaterial color={ev.accentHex} transparent opacity={isActive ? 0.55 : 0.22} />
       </mesh>
 
       {/* Dark border backing frame + offset emissive face (zero z-fighting) */}
-      <mesh position={[0, 4.4, 0]}>
-        <boxGeometry args={[6.6, 3.45, 0.3]} />
+      <mesh position={[0, baseY, 0]}>
+        <boxGeometry args={[6.4, 3.35, 0.28]} />
         <meshStandardMaterial color="#03060C" roughness={0.55} />
       </mesh>
-      <mesh position={[0, 4.4, 0.18]}>
-        <planeGeometry args={[6.2, 3.1]} />
-        <meshBasicMaterial ref={faceMatRef} map={tex} toneMapped={false} transparent opacity={0.85} />
+      <mesh position={[0, baseY, 0.18]}>
+        <planeGeometry args={[6.0, 3.0]} />
+        <meshBasicMaterial ref={faceMatRef} map={tex} toneMapped={false} transparent opacity={0.86} />
       </mesh>
 
       <pointLight
         ref={lightRef}
         color={ev.accentHex}
-        intensity={4}
+        intensity={4.5}
         distance={18}
         decay={2}
-        position={[0, 3.9, 2.6]}
+        position={[0, baseY - 0.4, 2.6]}
       />
     </group>
   );
@@ -373,10 +378,10 @@ const CorridorScene: React.FC<CruiseNightCity3DProps> = ({
     const lookPts: THREE.Vector3[] = [];
     for (let i = 0; i < TOTAL_ZONES; i++) {
       const z = -i * ZONE_SPACING;
-      const side = i % 2 === 0 ? -1 : 1;
-      // Frame active stop cleanly above bottom-left HUD card and 01-09 strip
-      camPts.push(new THREE.Vector3(-side * 0.85, 2.65, z + 14.5));
-      lookPts.push(new THREE.Vector3(side * 3.1, 4.45, z - 1.5));
+      const laneX = LANE_STAGGER_X[i % 3];
+      // Frame active staggered beacon cleanly above bottom-left HUD card and 01-09 strip
+      camPts.push(new THREE.Vector3(-laneX * 0.18, 2.85, z + 15.0));
+      lookPts.push(new THREE.Vector3(laneX * 0.62, laneX === 0 ? 4.8 : 4.35, z - 1.5));
     }
     return {
       cameraSpline: new THREE.CatmullRomCurve3(camPts, false, 'catmullrom', 0.35),

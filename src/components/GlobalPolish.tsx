@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAppState } from '../context/AppStateContext';
 import { audioEngine } from '../utils/audioEngine';
+import { sfx } from '../utils/sfx.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,7 +22,7 @@ const KONAMI_SEQ = [
 ];
 
 export const GlobalPolish: React.FC = () => {
-  const { fxPaused, reducedMotion, soundEnabled, terminalOpen, setTerminalOpen } = useAppState();
+  const { fxPaused, reducedMotion, soundEnabled, splashPhase, terminalOpen, setTerminalOpen } = useAppState();
   const terminalOpenRef = useRef(terminalOpen);
   useEffect(() => {
     terminalOpenRef.current = terminalOpen;
@@ -30,10 +31,44 @@ export const GlobalPolish: React.FC = () => {
 
   const konamiIdxRef = useRef(0);
 
-  // Sync audio engine when HUD Sound toggle changes
+  // Sync centralized SFX mute state and clean up bg-loop on unmount
   useEffect(() => {
-    audioEngine.unlockAndStartAmbient(soundEnabled);
+    sfx.setMuted(!soundEnabled);
   }, [soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      sfx.cleanup();
+    };
+  }, []);
+
+  // Unlock bg-loop after user interaction if sound is enabled past the intro gate
+  useEffect(() => {
+    if (splashPhase !== 'done' || !soundEnabled) return;
+    const unlock = () => {
+      sfx.startBgLoop();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [splashPhase, soundEnabled]);
+
+  // Tactile button click SFX for buttons/CTAs (skips automatically if a specific SFX already fired)
+  useEffect(() => {
+    const onBtnClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, a.cyber-btn, a[role="button"]')) {
+        sfx.playBtnClick();
+      }
+    };
+    window.addEventListener('click', onBtnClick, { passive: true });
+    return () => {
+      window.removeEventListener('click', onBtnClick);
+    };
+  }, []);
 
   // Lenis smooth scroll synced with GSAP ScrollTrigger
   useEffect(() => {
@@ -59,21 +94,6 @@ export const GlobalPolish: React.FC = () => {
       lenis.destroy();
     };
   }, [reducedMotion, fxPaused]);
-
-  // Interactive UI click blip (no custom cursor circle/ring)
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('a, button')) {
-        audioEngine.playUiBlip(soundEnabled, 820);
-      }
-    };
-
-    window.addEventListener('click', onClick, { passive: true });
-    return () => {
-      window.removeEventListener('click', onClick);
-    };
-  }, [soundEnabled]);
 
   // Ctrl+K / Backtick -> Jack-In Terminal toggle + Konami Code -> 3s Cyberpsychosis Easter Egg
   useEffect(() => {
