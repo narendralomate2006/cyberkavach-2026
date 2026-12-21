@@ -228,34 +228,34 @@ export const Splash: React.FC = () => {
         />
       </div>
 
-      {/* Top Bar: Left Badge + Right SKIP INTRO */}
-      <div className="relative z-30 flex items-center justify-between px-4 sm:px-8 pt-5">
-        <div className="px-3 py-1.5 border border-[#00F0FF]/35 bg-[#0B0F14]/80 font-mono-hud text-[11px] uppercase tracking-[0.2em] text-[#00F0FF]">
+      {/* Top Bar: Left Badge + Right SOUND & SKIP INTRO */}
+      <div className="relative z-30 flex items-center justify-between gap-2 px-3 sm:px-8 pt-4 sm:pt-5">
+        <div className="px-2.5 sm:px-3 py-1.5 border border-[#00F0FF]/35 bg-[#0B0F14]/80 font-mono-hud text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.2em] text-[#00F0FF] whitespace-nowrap shrink-0">
           OWASP PCCOE &bull; 2026
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={toggleIntroSound}
             aria-pressed={soundEnabled}
-            className={`cyber-btn cyber-btn-compact font-mono-hud uppercase tracking-wider ${
+            className={`cyber-btn cyber-btn-compact font-mono-hud uppercase tracking-wider !min-h-[34px] sm:!min-h-[40px] !px-2.5 sm:!px-3.5 !py-1.5 !text-[10px] sm:!text-xs ${
               soundEnabled
                 ? 'cyber-btn-ghost-yellow'
                 : 'cyber-btn-ghost'
             }`}
           >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
+            {soundEnabled ? <Volume2 className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" /> : <VolumeX className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />}
             <span>{soundEnabled ? 'SOUND ON' : 'SOUND OFF'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleSkip}
-            className="cyber-btn cyber-btn-ghost cyber-btn-compact font-mono-hud uppercase tracking-wider"
+            className="cyber-btn cyber-btn-ghost cyber-btn-compact font-mono-hud uppercase tracking-wider !min-h-[34px] sm:!min-h-[40px] !px-2.5 sm:!px-3.5 !py-1.5 !text-[10px] sm:!text-xs"
           >
             <span>SKIP INTRO</span>
-            <SkipForward className="w-3.5 h-3.5" aria-hidden="true" />
+            <SkipForward className="w-3 h-3 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -281,11 +281,11 @@ export const Splash: React.FC = () => {
           2026 &bull; SECTOR-07 &mdash; {SITE_CONFIG.taglineSecondary}
         </p>
 
-        <div className="mt-7 flex flex-col items-center gap-3 w-full sm:w-auto">
+        <div className="mt-6 sm:mt-7 flex flex-col items-center gap-3 w-full max-w-[300px] sm:max-w-none sm:w-auto">
           <button
             type="button"
             onClick={handleJackIn}
-            className="cyber-btn cyber-btn-primary w-full sm:w-auto font-display font-black uppercase tracking-widest min-h-[50px]"
+            className="cyber-btn cyber-btn-primary w-full sm:w-auto font-display font-black uppercase tracking-widest !text-xs sm:!text-base !min-h-[44px] sm:!min-h-[50px]"
           >
             <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>JACK IN &bull; ENTER NIGHT CITY</span>

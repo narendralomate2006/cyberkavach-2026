@@ -1,7 +1,7 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronDown, ExternalLink } from 'lucide-react';
-import { EVENT_SPAN, SITE_CONFIG } from '../data/config';
+import { SITE_CONFIG } from '../data/config';
 import { useAppState } from '../context/AppStateContext';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
 import { MagneticButton } from '../utils/motionHelpers';
@@ -312,7 +312,7 @@ export const Opener: React.FC = () => {
           titleBuilt ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        <div className="relative w-full max-w-[92vw] sm:max-w-[620px] lg:max-w-[700px] flex flex-col items-center text-center py-6 px-4">
+        <div className="relative w-full max-w-[96vw] sm:max-w-[780px] lg:max-w-[960px] xl:max-w-[1060px] flex flex-col items-center text-center py-6 px-2 sm:px-4">
           {/* Subtle dark radial scrim behind centered lockup */}
           <div
             aria-hidden="true"
@@ -343,19 +343,6 @@ export const Opener: React.FC = () => {
               />
             )}
           </div>
-
-          <div
-            className={`mt-4 flex flex-col items-center gap-1 transition-opacity duration-500 ${
-              hudVisible ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <p className="cyber-subtitle text-base sm:text-xl">
-              {EVENT_SPAN.headline}
-            </p>
-            <p className="cyber-subtitle text-xs sm:text-sm opacity-90">
-              {EVENT_SPAN.label} &bull; {SITE_CONFIG.taglineSecondary}
-            </p>
-          </div>
         </div>
       </div>
 
@@ -364,17 +351,17 @@ export const Opener: React.FC = () => {
         <div aria-hidden="true" className="fixed inset-0 z-30 pointer-events-none bg-[#FCEE0A]/25" />
       )}
 
-      {/* LAYER 3 (z-30): Compact Single-Line Bottom Strip (Inline D/H/M/S + Dates + Actions) */}
+      {/* LAYER 3 (z-30): Compact Bottom Strip (Two clean rows on mobile, single row on desktop) */}
       <div
         className={`relative z-30 w-full border-t border-white/20 bg-[#050608]/92 backdrop-blur-md transition-all duration-500 ${
           hudVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3 w-full sm:w-auto">
             <InlineBottomCountdown />
             <span aria-hidden="true" className="hidden sm:inline-block h-4 w-px bg-white/20" />
-            <span className="font-mono-hud text-xs text-[#FFEC00] uppercase tracking-wider">
+            <span className="font-mono-hud text-[11px] sm:text-xs text-[#FFEC00] uppercase tracking-wider">
               {SITE_CONFIG.datesDisplay}
             </span>
             <span className="hidden md:inline font-mono-hud text-xs text-[#A6B4C4]">

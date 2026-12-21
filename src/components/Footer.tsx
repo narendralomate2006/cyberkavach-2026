@@ -2,6 +2,7 @@ import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
 import { SOCIAL_ONLY_CHANNELS } from '../data/channels';
+import { ChannelIcon } from './ChannelIcon';
 import { useAppState } from '../context/AppStateContext';
 import { EmailActions } from './EmailActions';
 
@@ -83,8 +84,9 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 aria-label={`${ch.name} — ${ch.description}`}
                 title={`${ch.name}: ${ch.description}`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/20 bg-[#0B0F14] hover:border-[#00F0FF] text-xs font-mono-hud text-white transition-colors min-h-[38px]"
+                className="inline-flex items-center gap-2.5 px-3 py-1.5 border border-white/20 bg-[#0B0F14] hover:border-[#00F0FF] hover:brightness-125 hover:-translate-y-0.5 text-xs font-mono-hud text-white transition-all min-h-[38px]"
               >
+                <ChannelIcon id={ch.id} className="w-4 h-4 shrink-0" />
                 <span style={{ color: ch.accentHex }}>{ch.shortName}</span>
                 <ExternalLink className="w-3 h-3 text-[#A6B4C4]" aria-hidden="true" />
               </a>

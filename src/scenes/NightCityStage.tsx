@@ -18,6 +18,7 @@ import { isTodo } from '../data/helpers';
 import { useAppState } from '../context/AppStateContext';
 import { CharacterHoloStage } from '../components/CharacterHoloStage';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
+import { ChannelIcon } from '../components/ChannelIcon';
 import { CruiseNightCity } from '../components/CruiseNightCity';
 import { FilmBurnWipe, MagneticButton } from '../utils/motionHelpers';
 import { getGoogleCalendarUrl } from '../utils/icsExport';
@@ -288,10 +289,11 @@ export const NightCityStage: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${ch.name} — ${ch.description}`}
-                className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 border border-white/10 text-xs transition-colors"
+                className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 hover:brightness-125 border border-white/10 text-xs transition-all"
               >
-                <span className="font-semibold text-white" style={{ color: ch.accentHex }}>
-                  {ch.shortName}
+                <span className="inline-flex items-center gap-2.5 font-semibold text-white" style={{ color: ch.accentHex }}>
+                  <ChannelIcon id={ch.id} className="w-3.5 h-3.5 shrink-0" />
+                  <span>{ch.shortName}</span>
                 </span>
                 <span className="font-mono-hud text-xs text-[#A6B4C4] truncate max-w-[115px]">
                   {ch.description}
@@ -303,9 +305,12 @@ export const NightCityStage: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Compose email to ${CONTACT_EMAIL} in Gmail`}
-              className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 border border-[#FCEE0A]/35 text-xs transition-colors"
+              className="flex items-center justify-between px-2.5 py-1.5 bg-[#050608]/85 hover:bg-white/10 hover:brightness-125 border border-[#FCEE0A]/35 text-xs transition-all"
             >
-              <span className="font-semibold text-[#FCEE0A]">Email</span>
+              <span className="inline-flex items-center gap-2.5 font-semibold text-[#FCEE0A]">
+                <ChannelIcon id="email" className="w-3.5 h-3.5 shrink-0" />
+                <span>Email</span>
+              </span>
               <span className="font-mono-hud text-xs text-[#A6B4C4] truncate">{CONTACT_EMAIL}</span>
             </a>
           </div>
@@ -405,10 +410,11 @@ export const NightCityStage: React.FC = () => {
                             rel="noopener noreferrer"
                             aria-label={`${ch.name} — ${ch.description}`}
                             onClick={() => setFollowOpen(false)}
-                            className="flex items-center justify-between px-2.5 py-1.5 hover:bg-white/10 text-xs transition-colors"
+                            className="flex items-center justify-between px-2.5 py-1.5 hover:bg-white/10 hover:brightness-125 text-xs transition-all"
                           >
-                            <span className="font-semibold" style={{ color: ch.accentHex }}>
-                              {ch.name}
+                            <span className="inline-flex items-center gap-2.5 font-semibold" style={{ color: ch.accentHex }}>
+                              <ChannelIcon id={ch.id} className="w-3.5 h-3.5 shrink-0" />
+                              <span>{ch.name}</span>
                             </span>
                             <span className="font-mono-hud text-xs text-[#A6B4C4]">
                               {ch.description}

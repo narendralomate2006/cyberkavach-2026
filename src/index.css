@@ -43,13 +43,13 @@
     color: var(--text-primary);
     font-family: 'Barlow Semi Condensed', system-ui, sans-serif;
     scroll-behavior: auto;
-    overflow-x: clip;
+    overflow-x: hidden;
   }
 
   body {
     min-height: 100vh;
     background-color: var(--bg);
-    overflow-x: clip;
+    overflow-x: hidden;
     font-size: 1rem; /* 16px mobile, 17-18px desktop */
     line-height: 1.5;
   }
@@ -77,24 +77,30 @@
   }
 
   .cyber-title {
-    font-family: 'Sedgwick Ave Display', 'Reggae One', system-ui, sans-serif;
-    text-transform: uppercase;
-    color: #fcee0a;
-    transform: skewX(-8deg);
-    line-height: 0.96;
-    letter-spacing: 0.03em;
-    text-shadow: 2.5px 2.5px 0 #ff1e7a, -1px -1px 0 #050608;
-    display: inline-block;
-  }
-
-  .cyber-subtitle {
     font-family: 'Chakra Petch', 'Barlow Semi Condensed', system-ui, sans-serif;
     font-weight: 700;
     font-style: italic;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #eef2f6;
-    text-shadow: 1.5px 1.5px 0 #ff1e7a;
+    color: #fcee0a;
+    line-height: 1.08;
+    letter-spacing: 0.055em;
+    text-shadow:
+      1px 1px 0 #050608,
+      2.2px 2px 0 #00f0ff,
+      -1px -0.5px 0 rgba(255, 30, 122, 0.85);
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .cyber-subtitle {
+    font-family: 'Chakra Petch', 'Barlow Semi Condensed', system-ui, sans-serif;
+    font-weight: 600;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #e2e8f0;
+    text-shadow: 1px 1px 0 rgba(0, 240, 255, 0.35);
   }
 
   .font-jp {
@@ -151,34 +157,36 @@
   );
 }
 
-.cyber-btn {
-  position: relative;
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: clamp(0.5rem, 1.1vw, 0.72rem) clamp(0.9rem, 2vw, 1.45rem);
-  font-size: clamp(0.72rem, 1vw, 0.875rem);
-  min-height: 44px;
-  max-width: 100%;
-  white-space: nowrap;
-  cursor: pointer;
-  user-select: none;
-  clip-path: polygon(
-    10px 0,
-    100% 0,
-    100% calc(100% - 10px),
-    calc(100% - 10px) 100%,
-    0 100%,
-    0 10px
-  );
-  transition:
-    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    color 150ms ease;
+@layer components {
+  .cyber-btn {
+    position: relative;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: clamp(0.5rem, 1.1vw, 0.72rem) clamp(0.9rem, 2vw, 1.45rem);
+    font-size: clamp(0.72rem, 1vw, 0.875rem);
+    min-height: 44px;
+    max-width: 100%;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    clip-path: polygon(
+      10px 0,
+      100% 0,
+      100% calc(100% - 10px),
+      calc(100% - 10px) 100%,
+      0 100%,
+      0 10px
+    );
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      color 150ms ease;
+  }
 }
 
 .cyber-btn-compact {

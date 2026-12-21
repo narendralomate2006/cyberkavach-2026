@@ -24,6 +24,7 @@ import { useAppState } from '../context/AppStateContext';
 import { sfx } from '../utils/sfx.js';
 import { CharacterHoloStage } from './CharacterHoloStage';
 import { CyberHeading } from './CyberpunkTitle';
+import { ChannelIcon } from './ChannelIcon';
 
 const PRIMARY_IDS = new Set(['discord', 'whatsapp-channel', 'instagram', 'linkedin', 'email']);
 
@@ -120,11 +121,15 @@ export const FixerBooth: React.FC = () => {
     }
   };
 
-  const composeSubject = encodeURIComponent('CyberKavach 2026 enquiry');
-  const composeBody = encodeURIComponent(
-    `From: ${senderName || 'Operator'}\n\n${senderMsg || 'Hello OWASP PCCOE team,'}`
-  );
-  const gmailTransmitUrl = `${GMAIL_COMPOSE_URL}&su=${composeSubject}&body=${composeBody}`;
+  const plainSubject = senderName.trim()
+    ? `CyberKavach 2026 enquiry from ${senderName.trim()}`
+    : 'CyberKavach 2026 enquiry';
+  const plainBody = `From: ${senderName.trim() || 'Operator'}\n\n${senderMsg.trim() || 'Hello OWASP PCCOE team,'}`;
+  const composeSubject = encodeURIComponent(plainSubject);
+  const composeBody = encodeURIComponent(plainBody);
+  const gmailTransmitUrl = `https://mail.google.com/mail/u/0/?view=cm&fs=1&to=${encodeURIComponent(
+    CONTACT_EMAIL
+  )}&su=${composeSubject}&body=${composeBody}`;
   const mailtoTransmitUrl = `mailto:${CONTACT_EMAIL}?subject=${composeSubject}&body=${composeBody}`;
   const mapsUrl =
     SITE_CONFIG.googleMapsUrl && !isTodo(SITE_CONFIG.googleMapsUrl)
@@ -169,7 +174,7 @@ export const FixerBooth: React.FC = () => {
           />
         )}
         <div
-          className={`absolute top-4 right-5 px-3 py-1 border border-[#FF2E88]/70 bg-[#050608]/85 font-cyber text-sm tracking-widest text-[#FF2E88] shadow-[0_0_16px_rgba(255,46,136,0.45)] ${
+          className={`absolute top-3 right-4 sm:top-4 sm:right-5 z-20 px-2.5 sm:px-3 py-1 border border-[#FF2E88]/70 bg-[#050608]/90 font-cyber text-xs sm:text-sm tracking-widest text-[#FF2E88] shadow-[0_0_16px_rgba(255,46,136,0.45)] ${
             !fxPaused && !reducedMotion ? 'animate-[pulse_3s_ease-in-out_infinite]' : ''
           }`}
         >
@@ -177,7 +182,7 @@ export const FixerBooth: React.FC = () => {
         </div>
 
         {/* Booth Grid: Left/Centre Maine + Counter Shards | Right Shard Reader */}
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-8 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end min-h-[620px]">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8 pt-14 sm:pt-12 lg:pt-8 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end min-h-[620px]">
           {/* Left-Centre: Maine behind the counter + Shards */}
           <div className="lg:col-span-7 flex flex-col justify-end relative">
             {/* Maine Speech Bubble */}
@@ -225,13 +230,14 @@ export const FixerBooth: React.FC = () => {
                       onDragStart={(e) => e.dataTransfer.setData('text/plain', ch.id)}
                       onClick={() => insertShard(ch)}
                       style={{ borderColor: isActive ? '#FFEC00' : ch.accentHex }}
-                      className={`px-3 py-2 font-mono-hud text-xs uppercase tracking-wider border min-h-[40px] cursor-pointer transition-all ${
+                      className={`px-3 py-2 font-mono-hud text-xs uppercase tracking-wider border min-h-[40px] cursor-pointer transition-all inline-flex items-center gap-2.5 hover:brightness-125 hover:-translate-y-0.5 ${
                         isActive
                           ? 'bg-[#FFEC00] text-[#050608] font-bold shadow-[0_0_14px_rgba(255,236,0,0.45)]'
                           : 'bg-[#0B0F14] text-white hover:bg-white/10'
                       }`}
                     >
-                      {ch.shortName}
+                      <ChannelIcon id={ch.id} className="w-4 h-4 shrink-0" />
+                      <span>{ch.shortName}</span>
                     </button>
                   );
                 })}
@@ -251,13 +257,14 @@ export const FixerBooth: React.FC = () => {
                         draggable
                         onDragStart={(e) => e.dataTransfer.setData('text/plain', ch.id)}
                         onClick={() => insertShard(ch)}
-                        className={`px-2.5 py-1.5 font-mono-hud text-xs uppercase border cursor-pointer transition-colors ${
+                        className={`px-2.5 py-1.5 font-mono-hud text-xs uppercase border cursor-pointer transition-all inline-flex items-center gap-2.5 hover:brightness-125 hover:-translate-y-0.5 ${
                           isActive
                             ? 'bg-[#00F0FF] text-[#050608] border-[#00F0FF] font-bold'
                             : 'bg-[#050608] text-[#A6B4C4] border-white/20 hover:text-white hover:border-[#00F0FF]'
                         }`}
                       >
-                        {ch.shortName}
+                        <ChannelIcon id={ch.id} className="w-3.5 h-3.5 shrink-0" />
+                        <span>{ch.shortName}</span>
                       </button>
                     );
                   })}
@@ -308,10 +315,11 @@ export const FixerBooth: React.FC = () => {
               {activeShard && (
                 <div className="space-y-3">
                   <div
-                    className="font-cyber text-2xl uppercase"
+                    className="font-cyber text-2xl uppercase flex items-center gap-2.5"
                     style={{ color: activeShard.accentHex }}
                   >
-                    {activeShard.name}
+                    <ChannelIcon id={activeShard.id} className="w-6 h-6 shrink-0" />
+                    <span>{activeShard.name}</span>
                   </div>
                   <p className="text-sm sm:text-base text-[#EEF2F6]">
                     {activeShard.description}
@@ -398,9 +406,16 @@ export const FixerBooth: React.FC = () => {
               href={gmailTransmitUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
+              onClick={(e) => {
+                if (!senderName.trim() && !senderMsg.trim()) {
+                  e.preventDefault();
+                  sfx.playUiSwitch();
+                  showToast('Enter your name or message first');
+                  return;
+                }
+                navigator.clipboard?.writeText(plainBody).catch(() => {});
                 sfx.playCommsMsg();
-                showToast('Signal ready — opening compose');
+                showToast('Message copied & opening Gmail compose');
               }}
               aria-label={`Transmit message via Gmail to ${CONTACT_EMAIL}`}
               className="cyber-btn cyber-btn-magenta w-full sm:w-auto font-cyber uppercase tracking-wider"
@@ -416,6 +431,13 @@ export const FixerBooth: React.FC = () => {
               <Mail className="w-3.5 h-3.5" aria-hidden="true" />
               <span>MAILTO</span>
             </a>
+            <button
+              type="button"
+              onClick={() => handleCopy(plainBody, 'console-msg')}
+              className="px-3.5 py-2.5 border border-[#00F0FF]/45 bg-[#050608] hover:border-[#00F0FF] text-[#00F0FF] font-mono-hud text-xs uppercase min-h-[44px] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {copiedId === 'console-msg' ? 'MSG COPIED' : 'COPY MSG'}
+            </button>
             <button
               type="button"
               onClick={() => handleCopy(CONTACT_EMAIL, 'console-email')}

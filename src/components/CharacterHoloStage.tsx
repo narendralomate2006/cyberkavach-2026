@@ -170,13 +170,15 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative w-full flex items-end justify-center overflow-hidden select-none ${
-        heightClass ? heightClass : compact ? 'h-52' : 'h-[380px] sm:h-[460px] lg:h-[560px]'
+      className={`relative w-full flex flex-col sm:flex-row sm:items-end justify-end sm:justify-center overflow-hidden select-none ${
+        heightClass ? heightClass : compact ? 'h-52' : 'min-h-[380px] sm:h-[460px] lg:h-[560px]'
       }`}
       style={{ perspective: '900px' }}
     >
       <div
-        className={`relative w-full h-full flex items-end justify-center transition-opacity duration-200 ${
+        className={`relative w-full ${
+          showInfoCard ? 'h-[310px] sm:h-full' : 'h-full'
+        } flex items-end justify-center transition-opacity duration-200 ${
           fading ? 'opacity-0' : 'opacity-100'
         }`}
         style={{ transformStyle: 'preserve-3d' }}
@@ -276,7 +278,7 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
                   ? 'bottom-0 h-48'
                   : heightClass
                     ? 'bottom-0 h-[94%]'
-                    : 'bottom-8 h-[310px] sm:h-[390px] lg:h-[480px]'
+                    : 'bottom-0 h-[285px] sm:bottom-8 sm:h-[390px] lg:h-[480px]'
               }`}
               style={{
                 transform: `translate3d(${offsetX}px, ${offsetY}px, ${clone.z}px) rotateY(${rotY * 0.7}deg) rotateX(${rotX * 0.7}deg)`,
@@ -304,7 +306,7 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
               ? 'bottom-0 h-48'
               : heightClass
                 ? 'bottom-0 h-[95%] cursor-pointer'
-                : 'bottom-8 h-[320px] sm:h-[400px] lg:h-[495px] cursor-pointer'
+                : 'bottom-0 h-[295px] sm:bottom-8 sm:h-[400px] lg:h-[495px] cursor-pointer'
           }`}
           style={{
             transform: `translate3d(${charX}px, ${charY}px, 0px) rotateY(${rotY}deg) rotateX(${rotX}deg)`,
@@ -335,10 +337,10 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
         />
       )}
 
-      {/* LAYER (d): Compact bottom quote card + DAVID | LUCYNA | REBECCA | MAINE switcher pills (anchored stably for reliable clicks) */}
+      {/* LAYER (d): Compact bottom quote card + DAVID | LUCYNA | REBECCA | MAINE switcher pills (stacked cleanly on mobile, anchored flush on sm+) */}
       {showInfoCard && (
         <div
-          className="panel-plate absolute bottom-0 inset-x-2 sm:inset-x-4 z-30 p-3 sm:p-3.5 border-l-4 border-[#FCEE0A] shadow-2xl space-y-2"
+          className="panel-plate relative sm:absolute sm:bottom-0 sm:inset-x-4 z-30 mt-2 sm:mt-0 w-full sm:w-auto p-3 sm:p-3.5 border-l-4 border-[#FCEE0A] shadow-2xl space-y-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
@@ -352,7 +354,7 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
               </span>
             </button>
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {SWITCHER_IDS.map((item) => {
                 const active = item.id === activeId;
                 return (

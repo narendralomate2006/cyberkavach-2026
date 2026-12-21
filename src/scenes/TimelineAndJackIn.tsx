@@ -86,7 +86,7 @@ const TimelineCard: React.FC<{
             )}
           </div>
 
-          <h3 className="cyber-title text-xl sm:text-2xl">
+          <h3 className="font-display text-xl sm:text-2xl text-white uppercase tracking-wide">
             {ev.title}
           </h3>
         </div>

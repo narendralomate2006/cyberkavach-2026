@@ -14,6 +14,7 @@ import { SITE_CONFIG } from '../data/config';
 import { SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { useAppState } from '../context/AppStateContext';
 import { GlyphMark } from './GlyphMark';
+import { ChannelIcon } from './ChannelIcon';
 import { ScrambleText } from '../utils/motionHelpers';
 import { sfx } from '../utils/sfx.js';
 
@@ -69,7 +70,7 @@ export const Navbar: React.FC = () => {
               width={1123}
               height={120}
               draggable={false}
-              className="h-4 sm:h-[18px] w-auto shrink-0 select-none block"
+              className="h-3.5 sm:h-[18px] w-auto max-w-[140px] sm:max-w-none shrink-0 select-none block"
             />
             <span className="hidden sm:inline font-mono-hud text-[11px] tracking-[0.14em] text-[#A6B4C4]/75">
               OWASP PCCOE
@@ -246,9 +247,10 @@ export const Navbar: React.FC = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${ch.name} — ${ch.description}`}
-                  className="px-2.5 py-1.5 border border-white/15 bg-[#0B0F14] font-mono-hud text-xs min-h-[38px] inline-flex items-center gap-1.5"
+                  className="px-2.5 py-1.5 border border-white/15 bg-[#0B0F14] hover:brightness-125 hover:-translate-y-0.5 font-mono-hud text-xs min-h-[38px] inline-flex items-center gap-2.5 transition-all"
                   style={{ color: ch.accentHex }}
                 >
+                  <ChannelIcon id={ch.id} className="w-4 h-4 shrink-0" />
                   <span>{ch.shortName}</span>
                   <ExternalLink className="w-3 h-3 text-[#A6B4C4]" aria-hidden="true" />
                 </a>

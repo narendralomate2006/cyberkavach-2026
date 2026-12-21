@@ -176,7 +176,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               width={1123}
               height={120}
               draggable={false}
-              className="w-full h-auto max-w-full select-none block transition-all duration-150 ease-out"
+              className="w-full h-[54px] sm:h-auto object-fill sm:object-contain max-w-full select-none block transition-all duration-150 ease-out"
               style={{
                 filter:
                   wordmarkHovered && !fxPaused && !reducedMotion
@@ -186,8 +186,8 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
             />
           </h1>
         ) : (
-          <div className="relative inline-block">
-            <h2 className={`cyber-title whitespace-nowrap ${sizeClass}`}>
+          <div className="relative inline-block max-w-full">
+            <h2 className={`cyber-title whitespace-normal sm:whitespace-nowrap break-words ${sizeClass}`}>
               {text}
             </h2>
           </div>
@@ -209,11 +209,11 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
 
       {/* Heavy "2026" Ribbon with Circuit Trace + Chamfered Edition HUD Tag */}
       {(subText || editionBadge) && (
-        <div className="mt-2 flex flex-nowrap items-start gap-2.5 sm:gap-3.5">
+        <div className="mt-2.5 sm:mt-2 flex flex-nowrap items-start gap-2 sm:gap-3.5">
           {subText && (
             <div className="relative inline-flex flex-col items-start shrink-0">
               <span
-                className={`${glitch2026 ? 'font-glitch' : 'font-display'} h-[34px] sm:h-[38px] inline-flex items-center px-3 sm:px-3.5 text-lg sm:text-2xl font-black italic leading-none tracking-[0.12em] whitespace-nowrap ${
+                className={`${glitch2026 ? 'font-glitch' : 'font-display'} h-[28px] sm:h-[38px] inline-flex items-center px-2.5 sm:px-3.5 text-sm sm:text-2xl font-black italic leading-none tracking-[0.12em] whitespace-nowrap ${
                   isDawn
                     ? 'bg-[#0B1520] text-[#00F0FF] border border-[#00F0FF]/55 shadow-[2px_2px_0_#FF2E88,inset_0_0_10px_rgba(0,240,255,0.14)]'
                     : 'bg-[#0B1520]/90 text-[#00F0FF] border border-[#00F0FF]/45 shadow-[2px_2px_0_rgba(255,46,136,0.75)]'
@@ -224,7 +224,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               </span>
               <svg
                 viewBox="0 0 180 10"
-                className="w-28 sm:w-36 h-2.5 mt-1"
+                className="w-20 sm:w-36 h-2 sm:h-2.5 mt-1"
                 aria-hidden="true"
               >
                 <line x1="0" y1="5" x2="180" y2="5" stroke="#00F0FF" strokeWidth="1.5" />
@@ -237,10 +237,10 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
 
           {editionBadge && (
             <span
-              className={`h-[34px] sm:h-[38px] inline-flex items-center font-mono-hud text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] whitespace-nowrap shrink-0 ${
+              className={`h-[28px] sm:h-[38px] inline-flex items-center font-mono-hud text-[10px] sm:text-xs font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] whitespace-nowrap shrink-0 ${
                 isDawn
                   ? 'bg-[#facc15] text-[#050608] p-[2px]'
-                  : 'bg-[#0B1520]/90 text-white border border-white/40 px-3 sm:px-3.5'
+                  : 'bg-[#0B1520]/90 text-white border border-white/40 px-2.5 sm:px-3.5'
               }`}
               style={
                 isDawn
