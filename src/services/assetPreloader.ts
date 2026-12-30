@@ -36,6 +36,8 @@ export async function runAssetPreload(
 
   const queue: Array<{ label: string; run: () => Promise<void> }> = [
     { label: 'MOUNTING KERNEL', run: () => preloadImage(OWASP_LOGO_ASSETS.white) },
+    { label: 'LOADING OPENER KEYART', run: () => preloadImage('./assets/keyart-night-neon-sharp.webp') },
+    { label: 'LOADING OPENER KEYART', run: () => preloadImage('./assets/keyart-original-sharp.webp') },
     { label: 'SYNCING SECTOR FEED', run: () => preloadImage(video.poster) },
     ...charUrls.map((url, idx) => ({
       label: idx < 2 ? 'DECODING RUNNER RIGS' : 'CALIBRATING RIM SHADERS',

@@ -1,11 +1,10 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { SITE_CONFIG } from '../data/config';
 import { useAppState } from '../context/AppStateContext';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
 import { MagneticButton } from '../utils/motionHelpers';
-import { OpenerDepthCanvas } from '../components/OpenerDepthCanvas';
 
 interface TimeLeft {
   d: string;
@@ -59,60 +58,26 @@ const InlineBottomCountdown: React.FC = () => {
   );
 };
 
-function canRunWebgl(): boolean {
-  if (typeof window === 'undefined') return false;
-  const nav = navigator as Navigator & { hardwareConcurrency?: number; deviceMemory?: number };
-  if (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) return false;
-  if (nav.deviceMemory && nav.deviceMemory <= 2) return false;
-  try {
-    const c = document.createElement('canvas');
-    return Boolean(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
 export const Opener: React.FC = () => {
   const { fxPaused, reducedMotion, scrollToSection, splashPhase } = useAppState();
   const introStarted = splashPhase === 'done';
-  const [webglActive] = useState<boolean>(() => canRunWebgl());
   const [mosaicProgress, setMosaicProgress] = useState(0);
   const [flashActive, setFlashActive] = useState(false);
-  const [webglBgReady, setWebglBgReady] = useState(false);
-  const [openerVisible, setOpenerVisible] = useState(true);
   const [dawnLocked, setDawnLocked] = useState(false);
+  const [pointerHeld, setPointerHeld] = useState(false);
   const [titleBuilt, setTitleBuilt] = useState(() => reducedMotion || fxPaused);
   const [hudVisible, setHudVisible] = useState(() => reducedMotion || fxPaused);
 
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  const lensCenterRef = useRef<{ x: number; y: number }>({
-    x: typeof window !== 'undefined' ? window.innerWidth * 0.5 : 720,
-    y: typeof window !== 'undefined' ? window.innerHeight * 0.42 : 340,
-  });
-  const lensTargetRadiusRef = useRef<number>(180);
-  const nightMixTargetRef = useRef<number>(0);
-  const pushScaleRef = useRef<number>(reducedMotion || fxPaused ? 1.0 : 1.02);
-  const fallbackDavidRef = useRef<HTMLImageElement | null>(null);
-
-  // Pause WebGL when Opener is off-screen
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const obs = new IntersectionObserver(
-      ([entry]) => setOpenerVisible(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+  const artWrapRef = useRef<HTMLDivElement | null>(null);
 
   // Crisp one-shot staggered entrance animations (0.45s title, 0.65s HUD)
+  // Scale capped strictly at 1.02 -> 1.00 and cleared completely when settled.
   useEffect(() => {
     if (reducedMotion || fxPaused) {
-      pushScaleRef.current = 1.0;
       setTitleBuilt(true);
       setHudVisible(true);
+      if (artWrapRef.current) artWrapRef.current.style.transform = '';
       return;
     }
     if (!introStarted) return;
@@ -124,14 +89,16 @@ export const Opener: React.FC = () => {
     const tween = gsap.to(proxy, {
       s: 1.0,
       delay: 0.25,
-      duration: 1.2,
+      duration: 1.0,
       ease: 'expo.out',
       onUpdate: () => {
-        pushScaleRef.current = proxy.s;
-        if (fallbackDavidRef.current) {
-          fallbackDavidRef.current.style.transform =
+        if (artWrapRef.current) {
+          artWrapRef.current.style.transform =
             proxy.s > 1.0005 ? `scale(${proxy.s.toFixed(4)})` : '';
         }
+      },
+      onComplete: () => {
+        if (artWrapRef.current) artWrapRef.current.style.transform = '';
       },
     });
     return () => {
@@ -141,7 +108,7 @@ export const Opener: React.FC = () => {
     };
   }, [reducedMotion, fxPaused, introStarted]);
 
-  // Item 2: Keyboard 'N' toggles Night / Dawn mode
+  // Keyboard 'N' toggles Night / Dawn mode
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -153,53 +120,6 @@ export const Opener: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  useEffect(() => {
-    nightMixTargetRef.current = dawnLocked ? 1 : 0;
-  }, [dawnLocked]);
-
-  // Pointer parallax (max 14px shift at 1440px) + mobile tilt / auto-sway fallback
-  useEffect(() => {
-    if (fxPaused || reducedMotion) {
-      pointerRef.current = { x: 0, y: 0 };
-      return;
-    }
-
-    const onMove = (e: MouseEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      pointerRef.current = { x: nx, y: ny };
-    };
-
-    const onTilt = (e: DeviceOrientationEvent) => {
-      if (typeof e.gamma === 'number' && typeof e.beta === 'number') {
-        pointerRef.current = {
-          x: Math.max(-1, Math.min(1, e.gamma / 30)),
-          y: Math.max(-1, Math.min(1, (e.beta - 45) / 30)),
-        };
-      }
-    };
-
-    window.addEventListener('mousemove', onMove, { passive: true });
-    window.addEventListener('deviceorientation', onTilt, { passive: true });
-
-    let raf = 0;
-    if (window.innerWidth < 768) {
-      const t0 = performance.now();
-      const sway = (now: number) => {
-        const t = (now - t0) / 1000;
-        pointerRef.current = { x: Math.sin(t * 0.55) * 0.45, y: Math.cos(t * 0.4) * 0.25 };
-        raf = requestAnimationFrame(sway);
-      };
-      raf = requestAnimationFrame(sway);
-    }
-
-    return () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('deviceorientation', onTilt);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [fxPaused, reducedMotion]);
 
   // Pixel-mosaic dissolve on scroll out of opener
   useEffect(() => {
@@ -217,106 +137,66 @@ export const Opener: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, [fxPaused, reducedMotion]);
 
-  const useWebglLayers = webglActive && !reducedMotion;
-
-  const updateLensFromClient = (clientX: number, clientY: number) => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    lensCenterRef.current = {
-      x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
-      y: Math.max(0, Math.min(rect.height, clientY - rect.top)),
-    };
-  };
-
-  const expandLens = () => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    lensTargetRadiusRef.current = Math.hypot(rect.width, rect.height);
-    nightMixTargetRef.current = 1;
-  };
-
-  const collapseLens = () => {
-    lensTargetRadiusRef.current = 180;
-    nightMixTargetRef.current = dawnLocked ? 1 : 0;
-  };
+  const showDawn = dawnLocked || pointerHeld;
 
   return (
     <section
       id="opener"
       data-cursor="opener"
       ref={sectionRef}
-      onPointerMove={(e) => updateLensFromClient(e.clientX, e.clientY)}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest('button, a')) return;
-        updateLensFromClient(e.clientX, e.clientY);
-        expandLens();
+        setPointerHeld(true);
       }}
-      onPointerUp={collapseLens}
-      onPointerCancel={collapseLens}
-      onPointerLeave={collapseLens}
-      onTouchMove={(e) => {
-        const t = e.touches[0];
-        if (t) updateLensFromClient(t.clientX, t.clientY);
-      }}
+      onPointerUp={() => setPointerHeld(false)}
+      onPointerCancel={() => setPointerHeld(false)}
+      onPointerLeave={() => setPointerHeld(false)}
       className="relative h-[calc(100vh-4rem)] min-h-[580px] max-h-[1040px] w-full overflow-hidden bg-[#050608] flex flex-col justify-between select-none"
     >
-      {/* LAYER 0: Single-Pass Opener v3 WebGL Depth + Dawn/Night Lens + Realism Shader */}
-      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
-        {!webglBgReady && (
-          <img
-            src="./assets/opener/keyart-opener-poster.jpg"
-            alt=""
-            className="w-full h-full object-cover object-top"
-            style={{ filter: 'contrast(1.06) saturate(1.08)' }}
-          />
-        )}
-        {useWebglLayers ? (
-          <Suspense fallback={null}>
-            <div className="absolute inset-0">
-              <OpenerDepthCanvas
-                pointerRef={pointerRef}
-                lensCenterRef={lensCenterRef}
-                lensTargetRadiusRef={lensTargetRadiusRef}
-                nightMixTargetRef={nightMixTargetRef}
-                pushScaleRef={pushScaleRef}
-                reducedMotion={reducedMotion || fxPaused}
-                isVisible={openerVisible}
-                introStarted={introStarted}
-                onReady={() => setWebglBgReady(true)}
-              />
-            </div>
-          </Suspense>
-        ) : reducedMotion ? (
-          <img
-            src={dawnLocked ? './assets/opener/keyart-original-2400.png' : './assets/opener/keyart-night-neon-2400.png'}
-            alt=""
-            className="w-full h-full object-cover object-top"
-            style={{ filter: 'contrast(1.06) saturate(1.08)' }}
-          />
-        ) : (
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="./assets/opener/keyart-opener-poster.jpg"
-            className="w-full h-full object-cover object-[50%_18%] sm:object-[50%_25%]"
-          >
-            <source src="./assets/opener/keyart-opener.webm" type="video/webm" />
-            <source src="./assets/opener/keyart-opener.mp4" type="video/mp4" />
-          </video>
-        )}
+      {/* LAYER 0: Razor-sharp native <img> keyart layers (zero blur, zero WebGL mipmap softening) */}
+      <div
+        ref={artWrapRef}
+        className="absolute inset-0 z-0 pointer-events-none"
+        aria-hidden="true"
+      >
+        <img
+          src="./assets/keyart-night-neon-sharp.webp"
+          alt=""
+          width={2000}
+          height={1125}
+          decoding="sync"
+          loading="eager"
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-cover object-top"
+          style={{
+            opacity: showDawn ? 0 : 1,
+            transition: reducedMotion || fxPaused ? 'none' : 'opacity 220ms ease-out',
+          }}
+        />
+        <img
+          src="./assets/keyart-original-sharp.webp"
+          alt=""
+          width={2000}
+          height={1125}
+          decoding="sync"
+          loading="eager"
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-cover object-top"
+          style={{
+            opacity: showDawn ? 1 : 0,
+            transition: reducedMotion || fxPaused ? 'none' : 'opacity 220ms ease-out',
+          }}
+        />
       </div>
 
-      {/* LAYER 1 (z-30): Centered Cyberpunk Title + Supporting Tagline with Subtle Radial Scrim */}
+      {/* LAYER 1 (z-30): Centered Cyberpunk Title + Supporting Tagline */}
       <div
         className={`relative z-30 max-w-[1440px] w-full mx-auto px-4 sm:px-8 pointer-events-none transition-opacity duration-500 flex-1 flex flex-col items-center justify-center ${
           titleBuilt ? 'opacity-100' : 'opacity-0'
         }`}
       >
         <div className="relative w-full max-w-[96vw] sm:max-w-[780px] lg:max-w-[960px] xl:max-w-[1060px] flex flex-col items-center text-center py-6 px-2 sm:px-4">
-          {/* Subtle localized radial scrim strictly behind the centered text block (zero blur) */}
+          {/* Small localized radial scrim strictly behind the centered text block (pointer-events: none) */}
           <div
             aria-hidden="true"
             className="absolute -inset-x-4 -inset-y-2 -z-10 pointer-events-none"
