@@ -1,4 +1,4 @@
-import { BACKDROP_LAYERS, CHARACTER_ASSETS, GLYPH_ASSETS } from '../data/assets';
+import { BACKDROP_LAYERS, CHARACTER_ASSETS, OWASP_LOGO_ASSETS } from '../data/assets';
 import { resolveVideoSources } from '../utils/videoSources';
 
 export interface PreloadProgress {
@@ -18,12 +18,6 @@ function preloadImage(src: string): Promise<void> {
   });
 }
 
-function preloadFetch(src: string): Promise<void> {
-  return fetch(src)
-    .then(() => undefined)
-    .catch(() => undefined);
-}
-
 export async function runAssetPreload(
   videoKey: string,
   isMobileViewport: boolean,
@@ -41,8 +35,7 @@ export async function runAssetPreload(
   ];
 
   const queue: Array<{ label: string; run: () => Promise<void> }> = [
-    { label: 'MOUNTING KERNEL', run: () => preloadFetch(GLYPH_ASSETS.svg) },
-    { label: 'MOUNTING KERNEL', run: () => preloadImage(GLYPH_ASSETS.pngTransparent) },
+    { label: 'MOUNTING KERNEL', run: () => preloadImage(OWASP_LOGO_ASSETS.white) },
     { label: 'SYNCING SECTOR FEED', run: () => preloadImage(video.poster) },
     ...charUrls.map((url, idx) => ({
       label: idx < 2 ? 'DECODING RUNNER RIGS' : 'CALIBRATING RIM SHADERS',

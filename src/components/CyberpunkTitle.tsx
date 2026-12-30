@@ -25,9 +25,7 @@ const MOSAIC_CELLS = [
   { w: 20, h: 6, dx: 3, col: '#06141C' },
 ];
 
-// Official CyberKavach Edgerunner rune path (viewBox 0 0 152 314)
-const GLYPH_B_PATH =
-  'M 69.0 10.0 L 71.0 10.0 L 74.0 15.0 L 77.0 37.0 L 86.0 135.0 L 85.0 153.0 L 88.0 159.0 L 104.0 174.0 L 120.0 185.0 L 125.0 192.0 L 134.0 193.0 L 139.0 198.0 L 140.0 202.0 L 143.0 203.0 L 140.0 219.0 L 136.0 222.0 L 125.0 219.0 L 122.0 225.0 L 120.0 225.0 L 120.0 227.0 L 118.0 227.0 L 108.0 238.0 L 109.0 243.0 L 112.0 245.0 L 123.0 265.0 L 133.0 277.0 L 136.0 288.0 L 131.0 288.0 L 128.0 280.0 L 94.0 238.0 L 95.0 233.0 L 118.0 211.0 L 118.0 203.0 L 111.0 197.0 L 102.0 196.0 L 101.0 192.0 L 96.0 187.0 L 90.0 187.0 L 87.0 203.0 L 88.0 241.0 L 83.0 270.0 L 84.0 291.0 L 78.0 295.0 L 76.0 305.0 L 75.0 272.0 L 77.0 265.0 L 75.0 208.0 L 69.0 167.0 L 31.0 140.0 L 27.0 141.0 L 25.0 161.0 L 23.0 160.0 L 23.0 141.0 L 19.0 139.0 L 18.0 151.0 L 16.0 152.0 L 15.0 150.0 L 15.0 136.0 L 10.0 129.0 L 12.0 120.0 L 26.0 117.0 L 36.0 112.0 L 47.0 106.0 L 51.0 102.0 L 51.0 99.0 L 39.0 90.0 L 29.0 78.0 L 13.0 67.0 L 10.0 63.0 L 10.0 59.0 L 13.0 58.0 L 13.0 56.0 L 26.0 56.0 L 43.0 47.0 L 66.0 43.0 L 68.0 37.0 L 67.0 26.0 L 69.0 11.0 Z M 64.0 59.0 L 53.0 65.0 L 34.0 68.0 L 34.0 71.0 L 39.0 75.0 L 41.0 81.0 L 60.0 98.0 L 69.0 96.0 L 70.0 90.0 L 70.0 67.0 L 68.0 59.0 L 65.0 59.0 Z M 67.0 109.0 L 57.0 111.0 L 47.0 117.0 L 44.0 123.0 L 38.0 127.0 L 38.0 130.0 L 45.0 136.0 L 52.0 137.0 L 66.0 144.0 L 68.0 147.0 L 72.0 145.0 L 70.0 112.0 L 68.0 109.0 Z';
+// Official CyberKavach Edgerunner rune path (replaced in UI with official OWASP logo)
 
 /**
  * Reusable Cyberpunk 2077-styled skewed, cyan-beveled heading for sections & event titles.
@@ -133,16 +131,23 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
         transition: 'transform 60ms linear',
       }}
     >
-      {/* Pre-title corner badge: separated green rune emblem + demoted katakana kick */}
+      {/* Pre-title corner badge: official OWASP emblem + demoted katakana kick */}
       {katakana && (
-        <div className="mb-1.5 flex items-center gap-2 opacity-75">
-          <svg
-            viewBox="0 0 152 314"
-            className="w-4 h-7 shrink-0 text-[#0CFF0E]"
-            aria-hidden="true"
+        <div className="mb-1.5 flex items-center gap-2 opacity-90">
+          <a
+            href="https://owasppccoe.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit OWASP PCCOE (owasppccoe.in)"
+            className="shrink-0 hover:opacity-100 transition-opacity"
           >
-            <path d={GLYPH_B_PATH} fill="currentColor" fillRule="evenodd" />
-          </svg>
+            <img
+              src="./assets/logo/owasp-pccoe-logo.png"
+              alt="OWASP PCCOE"
+              className="w-7 h-7 shrink-0 object-contain"
+              draggable={false}
+            />
+          </a>
           <span className="font-jp text-xs font-semibold tracking-[0.14em] px-2 py-0.5 bg-[#050608]/65 text-[#00F0FF]/80 border border-white/10">
             {katakana}
           </span>

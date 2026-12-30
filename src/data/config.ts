@@ -46,8 +46,8 @@ export const SITE_CONFIG: SiteConfig = {
   day1StartTimeIst: 'TODO_DAY1_START_TIME_IST',
   day2EndTimeIst: 'TODO_DAY2_END_TIME_IST',
   venueAddress: 'Pimpri Chinchwad College of Engineering (PCCOE), Pune',
-  // Exact URLs from event-details-TEMPLATE.md (see README.md note on Maps & Brochure URLs)
-  googleMapsUrl: 'https://www.instagram.com/pccoe_owasp?jplx=MXZiODg5c2htM3p4Yw==',
+  // Venue Google Maps location link
+  googleMapsUrl: 'https://maps.app.goo.gl/kMoASuMGHV1fttPcA',
   mainRegistrationUrl:
     'https://questcon.ctf7.com/',
   sponsorshipBrochureUrl: 'https://www.instagram.com/pccoe_owasp/',

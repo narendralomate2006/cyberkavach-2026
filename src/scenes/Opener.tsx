@@ -319,7 +319,7 @@ export const Opener: React.FC = () => {
             className="absolute -inset-x-10 -inset-y-8 -z-10 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(5,6,8,0.72) 0%, rgba(5,6,8,0.38) 54%, transparent 82%)',
+                'radial-gradient(ellipse at center, rgba(5,6,8,0.34) 0%, rgba(5,6,8,0.16) 54%, transparent 82%)',
             }}
           />
 

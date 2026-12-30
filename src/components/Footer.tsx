@@ -24,13 +24,21 @@ export const Footer: React.FC = () => {
         {/* Brand + Tagline */}
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <img
-              src="./assets/logo/glyph-green-transparent.png"
-              alt="CyberKavach glyph"
-              width={36}
-              height={48}
-              className="h-11 w-auto object-contain drop-shadow-[0_0_10px_rgba(34,255,46,0.5)]"
-            />
+            <a
+              href="https://owasppccoe.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Visit OWASP PCCOE (owasppccoe.in)"
+              className="shrink-0 hover:opacity-90 transition-opacity"
+            >
+              <img
+                src="./assets/logo/owasp-pccoe-logo.png"
+                alt="OWASP PCCOE Logo"
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain shrink-0 drop-shadow-[0_0_10px_rgba(255,255,255,0.25)]"
+              />
+            </a>
             <div>
               <p className="font-display text-lg text-white tracking-wider">
                 CYBERKAVACH <span className="text-[#00F0FF]">2026</span>

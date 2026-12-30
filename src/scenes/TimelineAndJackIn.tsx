@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   CalendarPlus,
-  Check,
   ExternalLink,
   Layers,
-  Plus,
   X,
   Zap,
 } from 'lucide-react';
-import { EVENTS, type CyberEvent } from '../data/events';
+import {
+  EVENTS,
+  REGISTRABLE_EVENTS,
+  isRegistrationEnabled,
+  type CyberEvent,
+} from '../data/events';
 import { SITE_CONFIG } from '../data/config';
 import { isTodo } from '../data/helpers';
 import { useAppState } from '../context/AppStateContext';
@@ -19,7 +21,6 @@ import { CharacterHoloStage } from '../components/CharacterHoloStage';
 import { CyberHeading } from '../components/CyberpunkTitle';
 import { CyberStageBackdrop } from '../components/CyberStageBackdrop';
 import { EmailActions } from '../components/EmailActions';
-import { MagneticButton } from '../utils/motionHelpers';
 
 const DAY1_SLUGS = new Set([
   'inauguration',
@@ -32,15 +33,14 @@ const DAY1_SLUGS = new Set([
 const TimelineCard: React.FC<{
   ev: CyberEvent;
   dayTag: 'PHASE 1' | 'PHASE 2';
-  selected: boolean;
   isActiveSpotlight: boolean;
   onFocus: () => void;
-  onToggle: () => void;
   onInspect: () => void;
-}> = ({ ev, dayTag, selected, isActiveSpotlight, onFocus, onToggle, onInspect }) => {
+}> = ({ ev, dayTag, isActiveSpotlight, onFocus, onInspect }) => {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const { fxPaused, reducedMotion } = useAppState();
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const canRegister = isRegistrationEnabled(ev);
 
   const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
     onFocus();
@@ -100,17 +100,19 @@ const TimelineCard: React.FC<{
           >
             STAGE
           </button>
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-pressed={selected}
-            className={`cyber-btn cyber-btn-compact font-mono-hud uppercase ${
-              selected ? 'cyber-btn-primary' : 'cyber-btn-ghost-yellow'
-            }`}
-          >
-            {selected ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-            <span>{selected ? 'QUEUED' : 'ADD'}</span>
-          </button>
+          {canRegister && (
+            <a
+              href={ev.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => sfx.playCommsMsg()}
+              data-cursor-label="REGISTER"
+              className="cyber-btn cyber-btn-compact cyber-btn-magenta font-mono-hud uppercase"
+            >
+              <span>REGISTER</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
       </div>
 
@@ -127,14 +129,10 @@ const TimelineCard: React.FC<{
 
 export const TimelineAndJackIn: React.FC = () => {
   const {
-    selectedEvents,
-    toggleSelectedEvent,
     selectStageEvent,
     scrollToSection,
     jackInOpen,
     setJackInOpen,
-    fxPaused,
-    reducedMotion,
   } = useAppState();
 
   const [activeDayBadge, setActiveDayBadge] = useState<'PHASE 1' | 'PHASE 2'>('PHASE 1');
@@ -179,7 +177,6 @@ export const TimelineAndJackIn: React.FC = () => {
     return () => obs.disconnect();
   }, []);
 
-  const queuedObjects = EVENTS.filter((ev) => selectedEvents.includes(ev.slug));
   const spotlightEvent = EVENTS.find((ev) => ev.slug === spotlightSlug) || EVENTS[0];
   const spotlightDay = DAY1_SLUGS.has(spotlightEvent.slug) ? 'PHASE 1' : 'PHASE 2';
   const inspectEventInStage = (slug: string) => {
@@ -192,114 +189,76 @@ export const TimelineAndJackIn: React.FC = () => {
       <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
         <div>
           <div className="font-mono-hud text-xs text-[#00F0FF] uppercase tracking-[0.2em]">
-            JACK-IN PASS &bull; {SITE_CONFIG.datesDisplay}
+            EVENT REGISTRATION &bull; {SITE_CONFIG.datesDisplay}
           </div>
           <CyberHeading as="h3" sizeClass="text-2xl sm:text-3xl">
-            BUILD YOUR QUEUE
+            REGISTER FOR EVENTS
           </CyberHeading>
         </div>
-        <span className="px-3 py-1 bg-[#FF2E88] text-[#050608] font-mono-hud text-xs font-bold">
-          {selectedEvents.length} / 9 SELECTED
+        <span className="px-3 py-1 bg-[#FF2E88] text-[#050608] font-mono-hud text-xs font-bold whitespace-nowrap">
+          {REGISTRABLE_EVENTS.length} OPEN
         </span>
       </div>
 
-      {/* Quick Toggle Chips for All 9 Events with FLIP layout transitions & Day 1/Day 2 badges */}
-      <div className="flex flex-wrap gap-2">
-        {EVENTS.map((ev) => {
-          const isIn = selectedEvents.includes(ev.slug);
+      <p className="font-mono-hud text-xs text-[#A6B4C4] leading-relaxed">
+        Click any event below to open its registration form directly.
+      </p>
+
+      {/* Direct One-by-One Registration Links (5 Registrable Events Only) */}
+      <div className="space-y-2.5">
+        {REGISTRABLE_EVENTS.map((ev) => {
           const isDay1 = DAY1_SLUGS.has(ev.slug);
           return (
-            <motion.button
+            <a
               key={ev.slug}
-              layout={!reducedMotion && !fxPaused}
-              transition={{ duration: 0.2 }}
-              type="button"
-              onClick={() => {
-                if (!isIn) sfx.playCommsMsg();
-                else sfx.playUiSwitch();
-                toggleSelectedEvent(ev.slug);
-              }}
-              className={`px-3 py-1.5 font-mono-hud text-xs uppercase border min-h-[38px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                isIn
-                  ? 'bg-[#00F0FF] text-[#050608] border-[#00F0FF] font-bold'
-                  : 'bg-[#050608] text-[#EEF2F6] border-white/20 hover:border-[#00F0FF]'
-              }`}
+              href={ev.registerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => sfx.playCommsMsg()}
+              onMouseEnter={() => setSpotlightSlug(ev.slug)}
+              data-cursor-label="REGISTER"
+              style={{ borderLeftColor: ev.accentHex }}
+              className="group flex items-center justify-between gap-3 px-3.5 py-3 bg-[#050608] border border-white/20 border-l-4 hover:border-[#00F0FF] hover:bg-[#0e151e] transition-all min-h-[52px]"
             >
-              <span>0{ev.order}</span>
-              <span>{ev.title}</span>
-              <span className={`text-[10px] px-1 ${isIn ? 'bg-[#050608]/20' : 'text-[#A6B4C4]/75'}`}>
-                {isDay1 ? 'P1' : 'P2'}
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span
+                  className="font-mono-hud text-xs font-bold shrink-0"
+                  style={{ color: ev.accentHex }}
+                >
+                  0{ev.order}
+                </span>
+                <span className="font-display text-base sm:text-lg text-white uppercase tracking-wide truncate group-hover:text-[#00F0FF] transition-colors">
+                  {ev.title}
+                </span>
+                <span className="font-mono-hud text-[10px] px-1.5 py-0.5 border border-white/15 text-[#A6B4C4] shrink-0">
+                  {isDay1 ? 'P1' : 'P2'}
+                </span>
+                {ev.isFlagship && (
+                  <span className="hidden sm:inline-block font-mono-hud text-[10px] px-1.5 py-0.5 bg-[#FF2E88] text-[#050608] font-bold shrink-0">
+                    FLAGSHIP
+                  </span>
+                )}
+              </div>
+
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FF2E88]/15 border border-[#FF2E88]/60 group-hover:bg-[#FF2E88] group-hover:text-[#050608] font-mono-hud text-[11px] font-bold uppercase text-[#FF2E88] transition-colors shrink-0">
+                <span>REGISTER</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
               </span>
-            </motion.button>
+            </a>
           );
         })}
       </div>
 
-      {/* Selected Queue Slots (Animated FLIP chips + Day 1 / Day 2 conflict indicator) */}
-      {selectedEvents.length > 0 && (
-        <div className="p-3 bg-[#050608]/80 border border-white/10 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[11px]">
-            <span className="text-[#00F0FF]">
-              PHASE 1: {queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length} &bull; PHASE 2:{' '}
-              {queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length}
-            </span>
-            {(queuedObjects.filter((e) => DAY1_SLUGS.has(e.slug)).length > 1 ||
-              queuedObjects.filter((e) => !DAY1_SLUGS.has(e.slug)).length > 1) && (
-              <span className="text-[#FCEE0A]">SAME-PHASE TRACKS QUEUED</span>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            <AnimatePresence mode="popLayout">
-              {queuedObjects.map((ev) => (
-                <motion.span
-                  key={ev.slug}
-                  layout={!reducedMotion && !fxPaused}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.18 }}
-                  className="px-2 py-0.5 bg-[#0B0F14] border border-[#00F0FF]/45 font-mono-hud text-[11px] text-white inline-flex items-center gap-1"
-                >
-                  <span>0{ev.order} {ev.title}</span>
-                  <button
-                    type="button"
-                    aria-label={`Remove ${ev.title}`}
-                    onClick={() => {
-                      sfx.playUiSwitch();
-                      toggleSelectedEvent(ev.slug);
-                    }}
-                    className="text-[#FF2E88] hover:text-white cursor-pointer ml-1"
-                  >
-                    &times;
-                  </button>
-                </motion.span>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
-      )}
-
-      {/* Primary Action Buttons */}
-      <div className="space-y-2.5 pt-2">
-        <MagneticButton
-          type="button"
-          cursorLabel="JACK IN"
-          onClick={() => window.open(SITE_CONFIG.mainRegistrationUrl, '_blank', 'noopener,noreferrer')}
-          className="cyber-btn cyber-btn-magenta w-full font-cyber uppercase tracking-wider min-h-[48px]"
-        >
-          <Zap className="w-4 h-4" aria-hidden="true" />
-          <span>REGISTER NOW</span>
-          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-        </MagneticButton>
-
+      {/* Calendar Action */}
+      <div className="pt-2">
         <a
-          href={getGoogleCalendarUrl(queuedObjects[0])}
+          href={getGoogleCalendarUrl()}
           target="_blank"
           rel="noopener noreferrer"
           className="cyber-btn cyber-btn-ghost w-full font-mono-hud uppercase tracking-wider min-h-[46px]"
         >
           <CalendarPlus className="w-4 h-4" aria-hidden="true" />
-          <span>ADD TO GOOGLE CALENDAR ({queuedObjects.length})</span>
+          <span>ADD TO GOOGLE CALENDAR</span>
           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </a>
       </div>
@@ -360,14 +319,8 @@ export const TimelineAndJackIn: React.FC = () => {
                     <TimelineCard
                       ev={ev}
                       dayTag={isDay1 ? 'PHASE 1' : 'PHASE 2'}
-                      selected={selectedEvents.includes(ev.slug)}
                       isActiveSpotlight={spotlightSlug === ev.slug}
                       onFocus={() => setSpotlightSlug(ev.slug)}
-                      onToggle={() => {
-                        if (!selectedEvents.includes(ev.slug)) sfx.playCommsMsg();
-                        else sfx.playUiSwitch();
-                        toggleSelectedEvent(ev.slug);
-                      }}
                       onInspect={() => inspectEventInStage(ev.slug)}
                     />
                   </div>
@@ -405,7 +358,7 @@ export const TimelineAndJackIn: React.FC = () => {
             </div>
 
             <div className="relative z-10 grid grid-cols-12 items-end gap-2 pt-3">
-              <div className="col-span-7 space-y-2 pb-2">
+              <div className="relative z-20 col-span-7 space-y-2 pb-2">
                 <div className="font-mono-hud text-xs text-[#A6B4C4] uppercase">
                   {spotlightEvent.districtName}
                 </div>
@@ -422,7 +375,7 @@ export const TimelineAndJackIn: React.FC = () => {
                 </button>
               </div>
 
-              <div className="col-span-5 h-52 flex items-end justify-center -mb-5">
+              <div className="relative z-10 col-span-5 h-56 flex items-end justify-center overflow-visible">
                 <CharacterHoloStage
                   character={spotlightEvent.guideCharacter}
                   eventKey={spotlightEvent.slug}
@@ -453,8 +406,8 @@ export const TimelineAndJackIn: React.FC = () => {
         </aside>
       </div>
 
-      {/* Mobile Bottom Floating JACK IN (n) Action Bar (visible once scrolled or queued) */}
-      {(showMobileFab || selectedEvents.length > 0) && (
+      {/* Mobile Bottom Floating Register Action Bar (visible once scrolled) */}
+      {showMobileFab && (
         <div className="lg:hidden fixed bottom-3 left-3 right-3 z-40">
           <button
             type="button"
@@ -466,10 +419,10 @@ export const TimelineAndJackIn: React.FC = () => {
           >
             <span className="inline-flex items-center gap-2">
               <Zap className="w-4 h-4" aria-hidden="true" />
-              <span>JACK IN PASS ({selectedEvents.length})</span>
+              <span>REGISTER FOR EVENTS</span>
             </span>
             <span className="font-mono-hud text-xs font-bold bg-[#050608] text-[#FCEE0A] px-2 py-0.5">
-              OPEN QUEUE
+              {REGISTRABLE_EVENTS.length} OPEN
             </span>
           </button>
         </div>

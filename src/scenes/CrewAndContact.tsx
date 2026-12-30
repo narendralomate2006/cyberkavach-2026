@@ -24,7 +24,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How do I register for events or QuestCon CTF?',
-    a: 'Queue your tracks in the Schedule & Jack-In panel or click Register anywhere on the page to open the registration portal.',
+    a: 'Open the Schedule section and click Register next to any open event (Linux, Speaker Session, QuestCon CTF, Escape Room, or OWASP Got Talent).',
   },
   {
     q: 'How can companies or communities back CyberKavach?',

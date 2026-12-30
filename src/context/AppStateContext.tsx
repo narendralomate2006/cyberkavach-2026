@@ -22,9 +22,7 @@ interface AppStateContextValue {
   setStageMode: (mode: StageMode) => void;
   activeEventSlug: string;
   selectStageEvent: (slug: string, updateUrl?: boolean, enterScene?: boolean) => void;
-  // Jack-In Registration Drawer & Selected Events
-  selectedEvents: string[];
-  toggleSelectedEvent: (slug: string) => void;
+  // Jack-In Registration Drawer
   jackInOpen: boolean;
   setJackInOpen: (open: boolean) => void;
   openJackInWithEvent: (slug?: string) => void;
@@ -40,7 +38,6 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 const FX_STORAGE_KEY = 'ck26_fx_paused';
 const SOUND_STORAGE_KEY = 'ck26_sound_enabled';
 const SPLASH_DONE_KEY = 'ck26_splash_done';
-const SELECTED_EVENTS_KEY = 'ck26_selected_events';
 
 function parseInitialEventHash(): string | null {
   if (typeof window === 'undefined') return null;
@@ -92,19 +89,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [stageMode, setStageMode] = useState<StageMode>(initialSlug ? 'scene' : 'map');
   const [activeEventSlug, setActiveEventSlug] = useState<string>(initialSlug ?? 'questcon-ctf');
 
-  const [selectedEvents, setSelectedEvents] = useState<string[]>(() => {
-    try {
-      const raw = sessionStorage.getItem(SELECTED_EVENTS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore
-    }
-    return [];
-  });
-
   const [jackInOpen, setJackInOpen] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
 
@@ -130,14 +114,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       // ignore
     }
   }, [fxPaused]);
-
-  useEffect(() => {
-    try {
-      sessionStorage.setItem(SELECTED_EVENTS_KEY, JSON.stringify(selectedEvents));
-    } catch {
-      // ignore
-    }
-  }, [selectedEvents]);
 
   // If page loaded directly on #/events/<slug> (or hash changes to one), scroll to Night City stage and open event
   useEffect(() => {
@@ -246,16 +222,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, []);
 
-  const toggleSelectedEvent = useCallback((slug: string) => {
-    setSelectedEvents((prev) =>
-      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-    );
-  }, []);
-
-  const openJackInWithEvent = useCallback((slug?: string) => {
-    if (slug) {
-      setSelectedEvents((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
-    }
+  const openJackInWithEvent = useCallback(() => {
     sfx.playCommsMsg();
     setJackInOpen(true);
   }, []);
@@ -277,8 +244,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setStageMode,
         activeEventSlug,
         selectStageEvent,
-        selectedEvents,
-        toggleSelectedEvent,
         jackInOpen,
         setJackInOpen,
         openJackInWithEvent,

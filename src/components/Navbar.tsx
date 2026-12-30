@@ -52,30 +52,21 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/15 bg-[#050608]/90 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
-        {/* Brand: Single SVG wordmark lockup with OWASP PCCOE baseline-aligned */}
+        {/* Brand: OWASP PCCOE logo lockup */}
         <a
-          href="#opener"
-          onClick={(e) => handleNavClick(e, 'opener')}
-          className="flex items-center gap-2 shrink-0 group min-h-[44px] whitespace-nowrap"
-          aria-label="CyberKavach 2026 Home"
+          href="https://owasppccoe.in"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2.5 shrink-0 group min-h-[44px] whitespace-nowrap"
+          aria-label="Visit OWASP PCCOE (owasppccoe.in)"
         >
           <GlyphMark
-            className="h-8 w-4 text-[#0CFF0E] shrink-0"
-            title="CyberKavach glyph"
+            className="h-9 w-9 shrink-0 object-contain"
+            title="OWASP PCCOE Logo"
           />
-          <div className="flex items-baseline gap-2 leading-none">
-            <img
-              src="./assets/logo/cyberkavach-brush-wordmark.webp"
-              alt="CYBERKAVACH"
-              width={1123}
-              height={120}
-              draggable={false}
-              className="h-3.5 sm:h-[18px] w-auto max-w-[140px] sm:max-w-none shrink-0 select-none block"
-            />
-            <span className="hidden sm:inline font-mono-hud text-[11px] tracking-[0.14em] text-[#A6B4C4]/75">
-              OWASP PCCOE
-            </span>
-          </div>
+          <span className="font-mono-hud text-xs sm:text-[13px] font-semibold tracking-[0.16em] text-[#E6EDF3] group-hover:text-white transition-colors">
+            OWASP PCCOE
+          </span>
         </a>
 
         {/* Desktop Nav */}

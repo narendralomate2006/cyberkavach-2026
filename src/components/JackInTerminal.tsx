@@ -86,7 +86,7 @@ export const JackInTerminal: React.FC = () => {
         { kind: 'out', text: '  goto <slug|1-9> Jump to an event stage inside Night City' },
         { kind: 'out', text: '  map             Switch Night City stage to sector skyline map' },
         { kind: 'out', text: '  date            Show confirmed event dates and venue' },
-        { kind: 'out', text: '  register        Open the Jack-In queue & registration drawer' },
+        { kind: 'out', text: '  register        Open the event registration drawer' },
         { kind: 'out', text: '  sponsor         Jump to sponsorship / backer section' },
         { kind: 'out', text: '  socials         List all active OWASP PCCOE channels' },
         { kind: 'out', text: '  discord / whatsapp / insta / linkedin / mail' },
@@ -125,7 +125,7 @@ export const JackInTerminal: React.FC = () => {
     } else if (cmd === 'register') {
       setTerminalOpen(false);
       openJackInWithEvent();
-      nextOut.push({ kind: 'ok', text: 'Opening Jack-In registration queue...' });
+      nextOut.push({ kind: 'ok', text: 'Opening event registration drawer...' });
     } else if (cmd === 'sponsor') {
       setTerminalOpen(false);
       scrollToSection('crew');

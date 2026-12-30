@@ -1,3 +1,5 @@
+import { isTodo } from './helpers';
+
 export type CharacterId = 'david' | 'lucy' | 'rebecca' | 'maine' | 'crew';
 export type EventStatus = 'Open' | 'Closed' | 'Coming soon' | 'TODO_STATUS';
 export type SceneMood = 'yellow-dawn' | 'night-neon' | 'data-tunnel';
@@ -56,7 +58,7 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_INAUGURATION_FEE',
     deadline: 'TODO_INAUGURATION_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_INAUGURATION_FORM_URL',
+    registerUrl: '',
     whatHappens: 'TODO_INAUGURATION_WHAT_HAPPENS',
     rules: 'TODO_INAUGURATION_RULES',
     prizes: 'TODO_INAUGURATION_PRIZES',
@@ -85,7 +87,7 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_SCHOOL_SESSION_FEE',
     deadline: 'TODO_SCHOOL_SESSION_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_SCHOOL_SESSION_FORM_URL',
+    registerUrl: '',
     whatHappens: 'TODO_SCHOOL_SESSION_WHAT_HAPPENS',
     rules: 'TODO_SCHOOL_SESSION_RULES',
     prizes: 'TODO_SCHOOL_SESSION_PRIZES',
@@ -114,7 +116,7 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_COLLEGE_SESSION_FEE',
     deadline: 'TODO_COLLEGE_SESSION_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_COLLEGE_SESSION_FORM_URL',
+    registerUrl: '',
     whatHappens: 'TODO_COLLEGE_SESSION_WHAT_HAPPENS',
     rules: 'TODO_COLLEGE_SESSION_RULES',
     prizes: 'TODO_COLLEGE_SESSION_PRIZES',
@@ -143,7 +145,8 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_LINUX_FEE',
     deadline: 'TODO_LINUX_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_LINUX_FORM_URL',
+    // Dummy registration link — replace with actual Linux registration form URL
+    registerUrl: 'https://example.com/register/linux',
     whatHappens: 'TODO_LINUX_WHAT_HAPPENS',
     rules: 'TODO_LINUX_RULES',
     prizes: 'TODO_LINUX_PRIZES',
@@ -172,7 +175,8 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_SPEAKER_SESSION_FEE',
     deadline: 'TODO_SPEAKER_SESSION_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_SPEAKER_SESSION_FORM_URL',
+    // Dummy registration link — replace with actual Speaker Session registration form URL
+    registerUrl: 'https://example.com/register/speaker-session',
     whatHappens: 'TODO_SPEAKER_SESSION_WHAT_HAPPENS',
     rules: 'TODO_SPEAKER_SESSION_RULES',
     prizes: 'TODO_SPEAKER_SESSION_PRIZES',
@@ -206,7 +210,7 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_QUESTCON_CTF_FEE',
     deadline: 'TODO_QUESTCON_CTF_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_QUESTCON_CTF_FORM_URL',
+    registerUrl: 'https://questcon.ctf7.com/',
     whatHappens: 'TODO_QUESTCON_CTF_WHAT_HAPPENS',
     rules: 'TODO_QUESTCON_CTF_RULES',
     prizes: 'TODO_QUESTCON_CTF_PRIZES',
@@ -239,7 +243,8 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_ESCAPE_ROOM_FEE',
     deadline: 'TODO_ESCAPE_ROOM_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_ESCAPE_ROOM_FORM_URL',
+    // Dummy registration link — replace with actual Escape Room registration form URL
+    registerUrl: 'https://example.com/register/escape-room',
     whatHappens: 'TODO_ESCAPE_ROOM_WHAT_HAPPENS',
     rules: 'TODO_ESCAPE_ROOM_RULES',
     prizes: 'TODO_ESCAPE_ROOM_PRIZES',
@@ -268,7 +273,8 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_OWASP_GOT_TALENT_FEE',
     deadline: 'TODO_OWASP_GOT_TALENT_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_OWASP_GOT_TALENT_FORM_URL',
+    // Dummy registration link — replace with actual OWASP Got Talent registration form URL
+    registerUrl: 'https://example.com/register/owasp-got-talent',
     whatHappens: 'TODO_OWASP_GOT_TALENT_WHAT_HAPPENS',
     rules: 'TODO_OWASP_GOT_TALENT_RULES',
     prizes: 'TODO_OWASP_GOT_TALENT_PRIZES',
@@ -301,7 +307,7 @@ export const EVENTS: CyberEvent[] = [
     fee: 'TODO_VALEDICTORY_FEE',
     deadline: 'TODO_VALEDICTORY_DEADLINE',
     status: 'TODO_STATUS',
-    registerUrl: 'TODO_VALEDICTORY_FORM_URL',
+    registerUrl: '',
     whatHappens: 'TODO_VALEDICTORY_WHAT_HAPPENS',
     rules: 'TODO_VALEDICTORY_RULES',
     prizes: 'TODO_VALEDICTORY_PRIZES',
@@ -309,3 +315,9 @@ export const EVENTS: CyberEvent[] = [
     coordinator: 'TODO_VALEDICTORY_COORDINATOR',
   },
 ];
+
+export function isRegistrationEnabled(ev: CyberEvent): boolean {
+  return Boolean(ev.registerUrl && !isTodo(ev.registerUrl));
+}
+
+export const REGISTRABLE_EVENTS: CyberEvent[] = EVENTS.filter(isRegistrationEnabled);

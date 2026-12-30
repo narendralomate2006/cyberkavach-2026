@@ -74,11 +74,16 @@ export const CHARACTER_ASSETS: Record<Exclude<CharacterId, 'crew'>, CharacterAss
   },
 };
 
+export const OWASP_LOGO_ASSETS = {
+  white: './assets/logo/owasp-pccoe-logo.png',
+  blue: './assets/logo/owasp-logo-blue.svg',
+};
+
 export const GLYPH_ASSETS = {
-  svg: './assets/logo/glyph.svg',
-  pngTransparent: './assets/logo/glyph-green-transparent.png',
-  pngOriginal: './assets/logo/glyph-green-original.png',
-  sampledHex: '#0CFF0E',
+  svg: './assets/logo/owasp-pccoe-logo.png',
+  pngTransparent: './assets/logo/owasp-pccoe-logo.png',
+  pngOriginal: './assets/logo/owasp-pccoe-logo.png',
+  sampledHex: '#FFFFFF',
 };
 
 export const BACKDROP_LAYERS = {

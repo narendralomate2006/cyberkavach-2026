@@ -39,10 +39,12 @@ const GHOST_CLONES = [
   { mult: 3.1, opacity: 0.14, z: -48, tint: 'sepia(0.85) hue-rotate(36deg) saturate(1.2) brightness(0.76)' },
 ];
 
+const GHOST_SIDES: ReadonlyArray<-1 | 1> = [-1, 1];
+
 /**
  * Shared 4-layer Pseudo-3D Sandevistan Character Stage:
  * (a) Rotating/drifting concentric dashed neon rings + faint hex grid + large outlined watermark (translateZ(-50px))
- * (b) 3 warm/olive Sandevistan ghost/afterimage clones fanning dynamically on pointer move & switch burst
+ * (b) 3 warm/olive Sandevistan ghost/afterimage clones fanning dynamically on BOTH left & right sides
  * (c) Crisp foreground character cutout inside perspective: 900px (±5deg rotateX/rotateY)
  * (d) Optional compact bottom quote card + DAVID | LUCYNA | REBECCA | MAINE switcher pills
  */
@@ -165,12 +167,11 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
   const bgY = motionDisabled ? 0 : tilt.y * -8;
   const charX = motionDisabled ? 0 : tilt.x * 8;
   const charY = motionDisabled ? 0 : tilt.y * 6;
-  const fanDirection = Math.abs(tilt.x) > 0.04 ? -tilt.x : -1;
 
   return (
     <div
       ref={containerRef}
-      className={`relative w-full flex flex-col sm:flex-row sm:items-end justify-end sm:justify-center overflow-hidden select-none ${
+      className={`relative w-full flex flex-col sm:flex-row sm:items-end justify-end sm:justify-center overflow-visible select-none ${
         heightClass ? heightClass : compact ? 'h-52' : 'min-h-[380px] sm:h-[460px] lg:h-[560px]'
       }`}
       style={{ perspective: '900px' }}
@@ -262,41 +263,43 @@ export const CharacterHoloStage: React.FC<CharacterHoloStageProps> = ({
           </div>
         </div>
 
-        {/* LAYER (b): 3 warm/olive Sandevistan ghost/afterimage clones fanning on move & switch burst */}
-        {GHOST_CLONES.map((clone, idx) => {
-          const scaleFactor = compact ? 0.52 : heightClass ? 0.72 : 1;
-          const burstFan = switchBurst * 38;
-          const offsetX =
-            fanDirection * (12 + Math.abs(tilt.x) * 26 + burstFan) * clone.mult * scaleFactor;
-          const offsetY = (tilt.y * 5) * clone.mult * scaleFactor;
-          return (
-            <div
-              key={`ghost-${idx}`}
-              aria-hidden="true"
-              className={`absolute inset-x-0 flex items-end justify-center pointer-events-none ${
-                compact
-                  ? 'bottom-0 h-48'
-                  : heightClass
-                    ? 'bottom-0 h-[94%]'
-                    : 'bottom-0 h-[285px] sm:bottom-8 sm:h-[390px] lg:h-[480px]'
-              }`}
-              style={{
-                transform: `translate3d(${offsetX}px, ${offsetY}px, ${clone.z}px) rotateY(${rotY * 0.7}deg) rotateX(${rotX * 0.7}deg)`,
-                opacity: Math.min(0.65, clone.opacity + switchBurst * 0.2),
-              }}
-            >
-              <img
-                src={asset.desktopWebp}
-                alt=""
-                width={asset.width}
-                height={asset.height}
-                draggable={false}
-                className="h-full w-auto max-w-none object-contain"
-                style={{ filter: clone.tint }}
-              />
-            </div>
-          );
-        })}
+        {/* LAYER (b): Sandevistan ghost/afterimage clones fanning symmetrically on BOTH left & right sides */}
+        {GHOST_SIDES.flatMap((side) =>
+          GHOST_CLONES.map((clone, idx) => {
+            const scaleFactor = compact ? 0.52 : heightClass ? 0.72 : 1;
+            const burstFan = switchBurst * 38;
+            const spread = (12 + Math.abs(tilt.x) * 26 + burstFan) * clone.mult * scaleFactor;
+            const offsetX = side * spread;
+            const offsetY = (tilt.y * 5) * clone.mult * scaleFactor * side;
+            return (
+              <div
+                key={`ghost-${side}-${idx}`}
+                aria-hidden="true"
+                className={`absolute inset-x-0 flex items-end justify-center pointer-events-none ${
+                  compact
+                    ? 'bottom-0 h-48'
+                    : heightClass
+                      ? 'bottom-0 h-[94%]'
+                      : 'bottom-0 h-[285px] sm:bottom-8 sm:h-[390px] lg:h-[480px]'
+                }`}
+                style={{
+                  transform: `translate3d(${offsetX}px, ${offsetY}px, ${clone.z}px) rotateY(${rotY * 0.7}deg) rotateX(${rotX * 0.7}deg)`,
+                  opacity: Math.min(0.65, clone.opacity + switchBurst * 0.2),
+                }}
+              >
+                <img
+                  src={asset.desktopWebp}
+                  alt=""
+                  width={asset.width}
+                  height={asset.height}
+                  draggable={false}
+                  className="h-full w-auto max-w-none object-contain"
+                  style={{ filter: clone.tint }}
+                />
+              </div>
+            );
+          })
+        )}
 
         {/* LAYER (c): Crisp foreground character cutout (±5deg rotateY / rotateX) */}
         <div

@@ -10,7 +10,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { EVENTS, type CyberEvent } from '../data/events';
+import { EVENTS, isRegistrationEnabled, type CyberEvent } from '../data/events';
 import { CHARACTER_ASSETS, type CharacterAsset } from '../data/assets';
 import { ACTIVE_CHANNELS, CONTACT_EMAIL, GMAIL_COMPOSE_URL, SOCIAL_ONLY_CHANNELS } from '../data/channels';
 import { SITE_CONFIG } from '../data/config';
@@ -20,7 +20,7 @@ import { CharacterHoloStage } from '../components/CharacterHoloStage';
 import { CyberpunkTitle } from '../components/CyberpunkTitle';
 import { ChannelIcon } from '../components/ChannelIcon';
 import { CruiseNightCity } from '../components/CruiseNightCity';
-import { FilmBurnWipe, MagneticButton } from '../utils/motionHelpers';
+import { FilmBurnWipe } from '../utils/motionHelpers';
 import { getGoogleCalendarUrl } from '../utils/icsExport';
 import { sfx } from '../utils/sfx.js';
 
@@ -55,8 +55,6 @@ export const NightCityStage: React.FC = () => {
     setStageMode,
     activeEventSlug,
     selectStageEvent,
-    selectedEvents,
-    openJackInWithEvent,
     fxPaused,
     reducedMotion,
   } = useAppState();
@@ -173,7 +171,7 @@ export const NightCityStage: React.FC = () => {
 
   const knownFacts = getKnownFacts(activeEvent);
   const sparseBriefing = knownFacts.length < 3;
-  const isAlreadySelected = selectedEvents.includes(activeEvent.slug);
+  const canRegister = isRegistrationEnabled(activeEvent);
 
   const stageBgStyle: React.CSSProperties =
     stageMode === 'map'
@@ -451,15 +449,20 @@ export const NightCityStage: React.FC = () => {
 
               {/* Primary CTAs */}
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
-                <MagneticButton
-                  type="button"
-                  cursorLabel="JACK IN"
-                  onClick={() => openJackInWithEvent(activeEvent.slug)}
-                  className="cyber-btn cyber-btn-magenta w-full sm:w-auto font-cyber uppercase tracking-wider"
-                >
-                  <Zap className="w-4 h-4" aria-hidden="true" />
-                  <span>{isAlreadySelected ? 'IN QUEUE · OPEN' : 'JACK IN'}</span>
-                </MagneticButton>
+                {canRegister && (
+                  <a
+                    href={activeEvent.registerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => sfx.playCommsMsg()}
+                    data-cursor-label="REGISTER"
+                    className="cyber-btn cyber-btn-magenta w-full sm:w-auto font-cyber uppercase tracking-wider"
+                  >
+                    <Zap className="w-4 h-4" aria-hidden="true" />
+                    <span>REGISTER</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                )}
 
                 <a
                   href={getGoogleCalendarUrl(activeEvent)}
@@ -636,25 +639,29 @@ export const NightCityStage: React.FC = () => {
             </div>
 
             <div className="pt-4 border-t border-white/15 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setBriefingOpen(false);
-                  openJackInWithEvent(activeEvent.slug);
-                }}
-                className="cyber-btn cyber-btn-magenta flex-1 w-full sm:w-auto font-cyber uppercase tracking-wider"
-              >
-                JACK IN NOW
-              </button>
-              <a
-                href={SITE_CONFIG.mainRegistrationUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="cyber-btn cyber-btn-ghost w-full sm:w-auto font-mono-hud uppercase tracking-wider"
-              >
-                <span>REGISTER</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              {canRegister ? (
+                <a
+                  href={activeEvent.registerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => sfx.playCommsMsg()}
+                  className="cyber-btn cyber-btn-magenta flex-1 w-full sm:w-auto font-cyber uppercase tracking-wider"
+                >
+                  <span>REGISTER NOW</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ) : (
+                <a
+                  href={getGoogleCalendarUrl(activeEvent)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cyber-btn cyber-btn-ghost flex-1 w-full sm:w-auto font-mono-hud uppercase tracking-wider"
+                >
+                  <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                  <span>ADD TO CALENDAR</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           </div>
         </div>

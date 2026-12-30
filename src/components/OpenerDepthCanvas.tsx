@@ -59,15 +59,14 @@ vec2 coverUv(vec2 uv, vec2 planeRes, vec2 texRes, vec2 objPos) {
   return (uv - objPos) * scale + objPos;
 }
 
-vec3 sampleBlur5(sampler2D tex, vec2 uv, vec2 texel, float radiusPx) {
-  if (radiusPx <= 0.05) return texture2D(tex, uv).rgb;
-  vec2 o = texel * radiusPx;
-  vec3 c = texture2D(tex, uv).rgb * 0.36;
-  c += texture2D(tex, uv + vec2( o.x,  0.0)).rgb * 0.16;
-  c += texture2D(tex, uv + vec2(-o.x,  0.0)).rgb * 0.16;
-  c += texture2D(tex, uv + vec2( 0.0,  o.y)).rgb * 0.16;
-  c += texture2D(tex, uv + vec2( 0.0, -o.y)).rgb * 0.16;
-  return c;
+vec3 sharpenSample(sampler2D tex, vec2 uv, vec2 texel, float amount) {
+  vec3 c = texture2D(tex, uv).rgb;
+  vec3 n = texture2D(tex, uv + vec2(0.0, texel.y)).rgb;
+  vec3 s = texture2D(tex, uv - vec2(0.0, texel.y)).rgb;
+  vec3 e = texture2D(tex, uv + vec2(texel.x, 0.0)).rgb;
+  vec3 w = texture2D(tex, uv - vec2(texel.x, 0.0)).rgb;
+  vec3 lap = c * 4.0 - (n + s + e + w);
+  return clamp(c + lap * amount, 0.0, 1.0);
 }
 
 void main() {
@@ -77,11 +76,11 @@ void main() {
   vec2 cuv = coverUv(vUv, uResolution, uTexSize, objPos);
   cuv = (cuv - objPos) / uPushScale + objPos;
 
-  // Item 5: Subtle handheld sway (+-1.5px at ~0.3 Hz)
+  // Subtle handheld sway (+-1.2px at ~0.3 Hz)
   if (uReducedMotion < 0.5) {
     vec2 swayPx = vec2(
-      sin(uFxTime * 1.88) * 1.5,
-      cos(uFxTime * 1.42) * 1.1
+      sin(uFxTime * 1.88) * 1.2,
+      cos(uFxTime * 1.42) * 0.9
     );
     cuv += swayPx / max(vec2(1.0), uResolution);
   }
@@ -95,25 +94,16 @@ void main() {
   vec2 shift = uPointer * (parallaxDepth - 0.28) * vec2(0.010, 0.005);
   vec2 finalUv = clamp(cuv - shift, 0.002, 0.998);
 
-  // Item 5: Faint heat haze above rooftops (far layer only)
-  if (uReducedMotion < 0.5 && charMask < 0.1 && depth < 0.38) {
+  // Very faint heat haze above rooftops (far sky only, never on character)
+  if (uReducedMotion < 0.5 && charMask < 0.05 && depth < 0.28) {
     float n = noise2d(finalUv * vec2(45.0, 28.0) + vec2(0.0, -uFxTime * 1.6));
-    finalUv += (n - 0.5) * 0.0011 * (1.0 - depth / 0.38);
+    finalUv += (n - 0.5) * 0.0005 * (1.0 - depth / 0.28);
   }
 
   vec2 texel = 1.0 / uTexSize;
-
-  // Item 5: Depth of Field + Rack focus on load (0.8s) + hover far buildings
-  float rackSoft = uReducedMotion > 0.5 ? 0.0 : (1.0 - smoothstep(0.0, 0.85, uIntroTime)) * 1.35;
-  float farBlur = smoothstep(0.45, 0.08, depth) * 1.35 * (1.0 - charMask);
-  float hoverSharp = mix(farBlur, (1.0 - farBlur) * 1.1, uHoverFar * 0.65);
-  float blurPx = max(hoverSharp, rackSoft * charMask);
-
-  // Item 5: Subtle chromatic aberration at edges (background ONLY, never on character)
-  vec2 fromCenter = vUv - 0.5;
-  float edgeDist = length(fromCenter);
-  float caAmt = smoothstep(0.30, 0.85, edgeDist) * (1.5 / max(1.0, uTexSize.x)) * (1.0 - charMask);
-  vec2 caDir = fromCenter * caAmt;
+  float edgeDist = length(vUv - 0.5);
+  // Crisp edge sharpen (stronger on David/foreground, light on skyline) with zero blur or RGB split
+  float sharpenAmt = mix(0.18, 0.30, charMask);
 
   // Item 1 (0.9s - 1.3s): Base scene (Night Neon) neon-tube power-on (2 quick dips, <= 3 flashes/s)
   float baseGain = 1.0;
@@ -144,32 +134,12 @@ void main() {
 
   vec3 nightCol = vec3(0.0);
   if (totalDawnMix < 0.99) {
-    vec3 baseN = sampleBlur5(uNightMap, finalUv, texel, blurPx);
-    if (caAmt > 0.0001) {
-      nightCol = vec3(
-        texture2D(uNightMap, finalUv + caDir).r,
-        baseN.g,
-        texture2D(uNightMap, finalUv - caDir).b
-      );
-    } else {
-      nightCol = baseN;
-    }
+    nightCol = sharpenSample(uNightMap, finalUv, texel, sharpenAmt) * baseGain;
   }
-  nightCol *= baseGain;
 
   vec3 dawnCol = vec3(0.0);
   if (totalDawnMix > 0.01) {
-    vec3 baseD = sampleBlur5(uDawnMap, finalUv, texel, blurPx);
-    if (caAmt > 0.0001) {
-      dawnCol = vec3(
-        texture2D(uDawnMap, finalUv + caDir).r,
-        baseD.g,
-        texture2D(uDawnMap, finalUv - caDir).b
-      );
-    } else {
-      dawnCol = baseD;
-    }
-    dawnCol *= baseGain;
+    dawnCol = sharpenSample(uDawnMap, finalUv, texel, sharpenAmt) * baseGain;
   }
 
   vec3 baseCol = mix(nightCol, dawnCol, totalDawnMix);
@@ -208,14 +178,13 @@ void main() {
     }
   }
 
-  // Item 1 (0.2s - 1.1s): Spine LEDs ignite bottom-to-top (red first, then green) + soft spill
-  vec3 spineSample = sampleBlur5(uSpineMask, finalUv, texel, 4.2);
+  // Crisp Spine LED pulse (sampled sharply — zero muddy blur blob over David's jacket)
+  vec3 spineSample = texture2D(uSpineMask, finalUv).rgb;
   float spineRaw = max(spineSample.r, max(spineSample.g, spineSample.b));
-  // Hand-tuned spine/collar region mask to suppress noisy speckles from rough colour-keyed mask
   float spineRegion =
-    smoothstep(0.43, 0.47, finalUv.x) * (1.0 - smoothstep(0.56, 0.60, finalUv.x)) *
-    smoothstep(0.35, 0.41, finalUv.y) * (1.0 - smoothstep(0.87, 0.93, finalUv.y));
-  float spineVal = smoothstep(0.32, 0.88, spineRaw) * spineRegion;
+    smoothstep(0.45, 0.48, finalUv.x) * (1.0 - smoothstep(0.54, 0.57, finalUv.x)) *
+    smoothstep(0.36, 0.42, finalUv.y) * (1.0 - smoothstep(0.84, 0.90, finalUv.y));
+  float spineVal = smoothstep(0.48, 0.92, spineRaw) * spineRegion;
   float yFromBottom = 1.0 - finalUv.y;
   float spineReveal = 1.0;
   float redPhase = 0.0;
@@ -223,14 +192,14 @@ void main() {
   if (uReducedMotion < 0.5) {
     float waveP = clamp((uIntroTime - 0.2) / 0.9, 0.0, 1.0);
     float easeOutP = 1.0 - pow(1.0 - waveP, 2.0);
-    spineReveal = smoothstep(yFromBottom - 0.08, yFromBottom + 0.02, easeOutP * 1.08);
+    spineReveal = smoothstep(yFromBottom - 0.05, yFromBottom + 0.02, easeOutP * 1.08);
     redPhase = smoothstep(0.2, 0.55, uIntroTime) * (1.0 - smoothstep(0.65, 1.1, uIntroTime));
     greenPhase = smoothstep(0.55, 1.05, uIntroTime);
   }
-  float cursorProx = 1.0 + 0.35 * exp(-length(fragPx - uLensCenterPx) / 220.0);
+  float cursorProx = 1.0 + 0.22 * exp(-length(fragPx - uLensCenterPx) / 220.0);
   vec3 spineColor = mix(vec3(0.05, 1.0, 0.08), vec3(1.0, 0.22, 0.35), redPhase * (1.0 - greenPhase * 0.7));
-  float spinePulse = uReducedMotion > 0.5 ? 0.85 : 0.78 + 0.22 * sin(uFxTime * 2.2);
-  baseCol += spineColor * spineVal * spineReveal * spinePulse * cursorProx * 0.58;
+  float spinePulse = uReducedMotion > 0.5 ? 0.5 : 0.45 + 0.25 * sin(uFxTime * 2.2);
+  baseCol += spineColor * spineVal * spineReveal * spinePulse * cursorProx * 0.28;
 
   // Item 5: Dust motes & embers (subtle, depth-sized)
   if (uReducedMotion < 0.5) {
@@ -258,14 +227,8 @@ void main() {
     baseCol += vec3(1.0, 0.65, 0.18) * leak * 0.32;
   }
 
-  // Item 5: Subtle film grain (~4%) on background ONLY (kept OFF David's face/upper body)
-  if (uReducedMotion < 0.5) {
-    float g = (hash12(vUv * uResolution + fract(uFxTime * 24.0) * 100.0) - 0.5) * 0.04;
-    baseCol += g * (1.0 - charMask * 0.85);
-  }
-
-  // Item 5: Gentle edge vignette
-  float vig = 1.0 - smoothstep(0.55, 1.25, edgeDist) * 0.32;
+  // Gentle edge vignette only (zero film grain so anime line art stays razor-sharp)
+  float vig = 1.0 - smoothstep(0.62, 1.30, edgeDist) * 0.22;
   baseCol *= vig;
 
   gl_FragColor = vec4(clamp(baseCol, 0.0, 1.0), 1.0);
@@ -474,9 +437,9 @@ export const OpenerDepthCanvas: React.FC<OpenerCanvasSceneProps> = (props) => {
     <Canvas
       orthographic
       camera={{ position: [0, 0, 1], zoom: 1 }}
-      dpr={[1, 1.5]}
+      dpr={[1, 2]}
       frameloop={props.isVisible ? 'always' : 'demand'}
-      gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
+      gl={{ alpha: false, antialias: true, powerPreference: 'high-performance' }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
       <OpenerQuad {...props} />
