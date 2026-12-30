@@ -1,4 +1,4 @@
-// Lightweight Web Audio API synthesizer for CyberKavach 2026 (zero autoplay; triggered only after user gesture)
+// Lightweight Web Audio API synthesizer for CyberKavach 2027 (zero autoplay; triggered only after user gesture)
 
 class CyberAudioEngine {
   private ctx: AudioContext | null = null;

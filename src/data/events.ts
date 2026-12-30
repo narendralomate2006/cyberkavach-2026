@@ -290,7 +290,7 @@ export const EVENTS: CyberEvent[] = [
     order: 9,
     title: 'Valedictory',
     districtName: 'Last Transmission',
-    pitch: 'Closing ceremony, winners recognition, and final CyberKavach 2026 sign-off.',
+    pitch: 'Closing ceremony, winners recognition, and final CyberKavach 2027 sign-off.',
     guideLines: [
       'All districts reporting in—time to tally scores and crown the crew.',
       'A full month in the yellow dawn, and every packet counted.',

@@ -41,7 +41,7 @@ export const Footer: React.FC = () => {
             </a>
             <div>
               <p className="font-display text-lg text-white tracking-wider">
-                CYBERKAVACH <span className="text-[#00F0FF]">2026</span>
+                CYBERKAVACH <span className="text-[#00F0FF]">2027</span>
               </p>
               <p className="font-mono-hud text-xs text-[#FCEE0A] uppercase tracking-widest">
                 {SITE_CONFIG.organiser}
@@ -115,7 +115,7 @@ export const Footer: React.FC = () => {
         <div className="max-w-[1440px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-xs text-[#A6B4C4]">
           <p>{SITE_CONFIG.creditLine}</p>
           <p className="font-mono-hud text-[#EEF2F6]">
-            &copy; 2026 {SITE_CONFIG.organiser} &middot; Built by OWASP PCCOE
+            &copy; 2027 {SITE_CONFIG.organiser} &middot; Built by OWASP PCCOE
           </p>
         </div>
       </div>

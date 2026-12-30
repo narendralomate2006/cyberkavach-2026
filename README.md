@@ -1,6 +1,6 @@
-# CyberKavach 2026 — OWASP Student Chapter, PCCOE Pune
+# CyberKavach 2027 — OWASP Student Chapter, PCCOE Pune
 
-Interactive cyberpunk web experience for **CyberKavach 2026**, built with Vite, React, TypeScript, Tailwind CSS, GSAP + Lenis, and Three.js (`@react-three/fiber`).
+Interactive cyberpunk web experience for **CyberKavach 2027**, built with Vite, React, TypeScript, Tailwind CSS, GSAP + Lenis, and Three.js (`@react-three/fiber`).
 
 ## Key Architecture (v2 Redesign)
 

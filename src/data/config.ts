@@ -27,7 +27,7 @@ export interface SiteConfig {
 
 export const EVENT_SPAN = {
   label: 'MONTH-LONG EDITION',
-  datesDisplay: 'Dec 2026 – Jan 2027',
+  datesDisplay: 'Jan 2027 – Feb 2027',
   headline: '9 GIGS. 1 MONTH. NIGHT CITY.',
   startIso: '2026-12-26T09:00:00+05:30',
   endIso: '2027-01-25T18:00:00+05:30',
@@ -36,9 +36,9 @@ export const EVENT_SPAN = {
 } as const;
 
 export const SITE_CONFIG: SiteConfig = {
-  eventName: 'CyberKavach 2026',
+  eventName: 'CyberKavach 2027',
   organiser: 'OWASP Student Chapter, PCCOE Pune',
-  // Unified month-long CyberKavach 2026 schedule span
+  // Unified month-long CyberKavach 2027 schedule span
   datesDisplay: EVENT_SPAN.datesDisplay,
   datesConfirmNote: `Official schedule span: ${EVENT_SPAN.datesDisplay} (${EVENT_SPAN.label})`,
   eventStartIso: EVENT_SPAN.startIso,
@@ -50,7 +50,7 @@ export const SITE_CONFIG: SiteConfig = {
   googleMapsUrl: 'https://maps.app.goo.gl/kMoASuMGHV1fttPcA',
   mainRegistrationUrl:
     'https://questcon.ctf7.com/',
-  sponsorshipBrochureUrl: 'https://www.instagram.com/pccoe_owasp/',
+  sponsorshipBrochureUrl: 'https://www.linkedin.com/company/owasp-student-chapter-pccoe/posts/',
   contactEmail: 'owasp@pccoepune.org',
   taglinePrimary: 'The future is not secure. Make it yours.',
   taglineSecondary: 'Enter the network. Break the limits.',

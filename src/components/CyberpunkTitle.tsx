@@ -59,7 +59,7 @@ export const CyberHeading: React.FC<{
 export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
   text = 'CYBERKAVACH',
   subText = '2 0 2 6',
-  katakana = 'サイバーカヴァチ • 2026',
+  katakana = 'サイバーカヴァチ • 2027',
   editionBadge = 'PCCOE EDITION',
   variant = 'dark',
   slamOnMount = false,
@@ -212,7 +212,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
         )}
       </div>
 
-      {/* Heavy "2026" Ribbon with Circuit Trace + Chamfered Edition HUD Tag */}
+      {/* Heavy "2027" Ribbon with Circuit Trace + Chamfered Edition HUD Tag */}
       {(subText || editionBadge) && (
         <div className="mt-2.5 sm:mt-2 flex flex-nowrap items-start gap-2 sm:gap-3.5">
           {subText && (

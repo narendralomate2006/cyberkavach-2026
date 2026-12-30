@@ -47,12 +47,12 @@ export const CountdownTimer: React.FC = () => {
         lastMinuteRef.current = next.minutes;
         if (next.state === 'upcoming') {
           setSrAnnouncement(
-            `${next.days} days, ${next.hours} hours, and ${next.minutes} minutes until CyberKavach 2026.`
+            `${next.days} days, ${next.hours} hours, and ${next.minutes} minutes until CyberKavach 2027.`
           );
         } else if (next.state === 'live') {
-          setSrAnnouncement('CyberKavach 2026 is live now.');
+          setSrAnnouncement('CyberKavach 2027 is live now.');
         } else {
-          setSrAnnouncement('CyberKavach 2026 has concluded. See you next year.');
+          setSrAnnouncement('CyberKavach 2027 has concluded. See you next year.');
         }
       }
     };

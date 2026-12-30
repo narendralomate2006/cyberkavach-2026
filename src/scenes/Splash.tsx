@@ -185,7 +185,7 @@ export const Splash: React.FC = () => {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="CyberKavach 2026 Intro Gate"
+      aria-label="CyberKavach 2027 Intro Gate"
       className={`fixed inset-0 z-[100] bg-[#050608] text-[#EEF2F6] overflow-hidden flex flex-col justify-between transition-opacity duration-300 ${
         entering ? 'opacity-0 scale-[1.03]' : 'opacity-100 scale-100'
       }`}
@@ -231,7 +231,7 @@ export const Splash: React.FC = () => {
       {/* Top Bar: Left Badge + Right SOUND & SKIP INTRO */}
       <div className="relative z-30 flex items-center justify-between gap-2 px-3 sm:px-8 pt-4 sm:pt-5">
         <div className="px-2.5 sm:px-3 py-1.5 border border-[#00F0FF]/35 bg-[#0B0F14]/80 font-mono-hud text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.2em] text-[#00F0FF] whitespace-nowrap shrink-0">
-          OWASP PCCOE &bull; 2026
+          OWASP PCCOE &bull; 2027
         </div>
 
         <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
@@ -278,7 +278,7 @@ export const Splash: React.FC = () => {
         </div>
 
         <p className="mt-4 cyber-subtitle text-xs sm:text-base">
-          2026 &bull; SECTOR-07 &mdash; {SITE_CONFIG.taglineSecondary}
+          2027 &bull; SECTOR-07 &mdash; {SITE_CONFIG.taglineSecondary}
         </p>
 
         <div className="mt-6 sm:mt-7 flex flex-col items-center gap-3 w-full max-w-[300px] sm:max-w-none sm:w-auto">

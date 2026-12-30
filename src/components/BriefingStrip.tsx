@@ -4,7 +4,7 @@ import { CyberHeading } from './CyberpunkTitle';
 import { useScrollVelocitySkew } from '../utils/motionHelpers';
 
 const MARQUEE_TOKENS = [
-  'CYBERKAVACH 2026',
+  'CYBERKAVACH 2027',
   'OWASP STUDENT CHAPTER PCCOE',
   SITE_CONFIG.datesDisplay.toUpperCase(),
   'QUESTCON CTF',

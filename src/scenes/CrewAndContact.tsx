@@ -15,7 +15,7 @@ const SPONSOR_TIERS = ['Title Partner', 'Gold Sponsor', 'Silver Sponsor', 'Commu
 
 const FAQ_ITEMS = [
   {
-    q: 'Who can join CyberKavach 2026?',
+    q: 'Who can join CyberKavach 2027?',
     a: 'All tracks are open to students and cybersecurity learners across school, college, and open communities.',
   },
   {
@@ -51,7 +51,7 @@ export const CrewAndContact: React.FC = () => {
             <div className="lg:col-span-8 space-y-4">
               <div className="inline-flex items-center gap-2 font-mono-hud text-xs text-[#FCEE0A] uppercase tracking-[0.2em]">
                 <Sparkles className="w-4 h-4 text-[#00F0FF]" aria-hidden="true" />
-                <span>SPONSORS &bull; 2026</span>
+                <span>SPONSORS &bull; 2027</span>
               </div>
 
               <div>
@@ -82,7 +82,7 @@ export const CrewAndContact: React.FC = () => {
                 cursorLabel="OPEN"
                 onClick={() => {
                   window.open(
-                    `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent('CyberKavach 2026 Sponsorship Inquiry')}`,
+                    `${GMAIL_COMPOSE_URL}&su=${encodeURIComponent('CyberKavach 2027 Sponsorship Inquiry')}`,
                     '_blank',
                     'noopener,noreferrer'
                   );

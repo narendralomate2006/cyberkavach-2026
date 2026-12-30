@@ -11,8 +11,8 @@ interface TerminalLine {
   text: string;
 }
 
-const ENCODED_FLAG_PAYLOAD = 'Q1lCRVJLQVZBQ0hfMjAyNl9QQ0NPRV9ORVRSVU5ORVI='; // base64 -> CYBERKAVACH_2026_PCCOE_NETRUNNER
-const EXPECTED_FLAG = 'FLAG{CYBERKAVACH_2026_PCCOE_NETRUNNER}';
+const ENCODED_FLAG_PAYLOAD = 'Q1lCRVJLQVZBQ0hfMjAyN19QQ0NPRV9ORVRSVU5ORVI='; // base64 -> CYBERKAVACH_2027_PCCOE_NETRUNNER
+const EXPECTED_FLAG = 'FLAG{CYBERKAVACH_2027_PCCOE_NETRUNNER}';
 
 export const JackInTerminal: React.FC = () => {
   const {
@@ -44,7 +44,7 @@ export const JackInTerminal: React.FC = () => {
     }
     if (typeof console !== 'undefined' && console.info) {
       console.info(
-        `%c[CYBERKAVACH_2026 ICE] Trace token=${ENCODED_FLAG_PAYLOAD} -> submit in terminal with: flag FLAG{...}`,
+        `%c[CYBERKAVACH_2027 ICE] Trace token=${ENCODED_FLAG_PAYLOAD} -> submit in terminal with: flag FLAG{...}`,
         'color:#00F0FF;background:#050608;padding:3px 6px;'
       );
     }
@@ -157,7 +157,7 @@ export const JackInTerminal: React.FC = () => {
     } else if (cmd === 'whoami') {
       nextOut.push({
         kind: 'out',
-        text: 'uid=2026(edgerunner) gid=1337(owasp_pccoe) sector=pccoe_pune',
+        text: 'uid=2027(edgerunner) gid=1337(owasp_pccoe) sector=pccoe_pune',
       });
     } else if (cmd === 'sudo') {
       nextOut.push({

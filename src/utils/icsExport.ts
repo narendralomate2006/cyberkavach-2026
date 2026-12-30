@@ -55,7 +55,7 @@ export function getGoogleCalendarUrl(event?: CyberEvent): string {
     : `${SITE_CONFIG.eventName} (${SITE_CONFIG.organiser})`;
   const details = event
     ? `${event.pitch} Register: ${SITE_CONFIG.mainRegistrationUrl}`
-    : `CyberKavach 2026 by ${SITE_CONFIG.organiser}. Portal: ${SITE_CONFIG.mainRegistrationUrl}`;
+    : `CyberKavach 2027 by ${SITE_CONFIG.organiser}. Portal: ${SITE_CONFIG.mainRegistrationUrl}`;
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: title,
@@ -72,11 +72,11 @@ export function downloadEventIcs(event: CyberEvent): void {
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'METHOD:PUBLISH',
-    'PRODID:-//OWASP PCCOE//CyberKavach 2026//EN',
+    'PRODID:-//OWASP PCCOE//CyberKavach 2027//EN',
     buildVEventBlock(event, stamp),
     'END:VCALENDAR',
   ].join('\r\n');
-  triggerIcsDownload(`cyberkavach-2026-${event.slug}.ics`, ics);
+  triggerIcsDownload(`cyberkavach-2027-${event.slug}.ics`, ics);
 }
 
 export function downloadBundledEventsIcs(events: CyberEvent[]): void {
@@ -87,9 +87,9 @@ export function downloadBundledEventsIcs(events: CyberEvent[]): void {
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'METHOD:PUBLISH',
-    'PRODID:-//OWASP PCCOE//CyberKavach 2026//EN',
+    'PRODID:-//OWASP PCCOE//CyberKavach 2027//EN',
     blocks,
     'END:VCALENDAR',
   ].join('\r\n');
-  triggerIcsDownload('cyberkavach-2026-my-schedule.ics', ics);
+  triggerIcsDownload('cyberkavach-2027-my-schedule.ics', ics);
 }

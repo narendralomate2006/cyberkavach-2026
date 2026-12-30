@@ -122,8 +122,8 @@ export const FixerBooth: React.FC = () => {
   };
 
   const plainSubject = senderName.trim()
-    ? `CyberKavach 2026 enquiry from ${senderName.trim()}`
-    : 'CyberKavach 2026 enquiry';
+    ? `CyberKavach 2027 enquiry from ${senderName.trim()}`
+    : 'CyberKavach 2027 enquiry';
   const plainBody = `From: ${senderName.trim() || 'Operator'}\n\n${senderMsg.trim() || 'Hello OWASP PCCOE team,'}`;
   const composeSubject = encodeURIComponent(plainSubject);
   const composeBody = encodeURIComponent(plainBody);
