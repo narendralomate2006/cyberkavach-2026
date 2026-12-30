@@ -127,19 +127,19 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
     <div
       className={`relative select-none ${className}`}
       style={{
-        transform: shaking ? 'translate3d(4px, -3px, 0)' : 'translate3d(0, 0, 0)',
-        transition: 'transform 60ms linear',
+        transform: shaking ? 'translate3d(4px, -3px, 0)' : undefined,
+        transition: shaking ? 'transform 60ms linear' : undefined,
       }}
     >
-      {/* Pre-title corner badge: official OWASP emblem + demoted katakana kick */}
+      {/* Pre-title corner badge: official OWASP emblem + crisp katakana kicker */}
       {katakana && (
-        <div className="mb-1.5 flex items-center gap-2 opacity-90">
+        <div className="mb-1.5 flex items-center gap-2">
           <a
             href="https://owasppccoe.in"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Visit OWASP PCCOE (owasppccoe.in)"
-            className="shrink-0 hover:opacity-100 transition-opacity"
+            className="shrink-0 hover:opacity-100 opacity-95 transition-opacity"
           >
             <img
               src="./assets/logo/owasp-pccoe-logo.png"
@@ -148,7 +148,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               draggable={false}
             />
           </a>
-          <span className="font-jp text-xs font-semibold tracking-[0.14em] px-2 py-0.5 bg-[#050608]/65 text-[#00F0FF]/80 border border-white/10">
+          <span className="font-jp text-xs font-semibold tracking-[0.14em] px-2 py-0.5 bg-[#050608]/92 text-[#00F0FF] border border-[#00F0FF]/40">
             {katakana}
           </span>
         </div>
@@ -165,7 +165,7 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               ? 'scale(1.18) translateY(-12px)'
               : slamPhase === 'mid'
                 ? 'scale(1.02) translateY(0)'
-                : 'scale(1) translateY(0)',
+                : undefined,
           opacity: slamPhase === 'pre' ? 0 : 1,
           transition:
             fxPaused || reducedMotion
@@ -185,8 +185,8 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               style={{
                 filter:
                   wordmarkHovered && !fxPaused && !reducedMotion
-                    ? 'drop-shadow(3px 2px 0px rgba(255,46,136,0.75)) drop-shadow(0 0 12px rgba(255,236,0,0.28))'
-                    : 'drop-shadow(0 0 8px rgba(255,236,0,0.16))',
+                    ? 'drop-shadow(3px 2px 0px rgba(255,46,136,0.85))'
+                    : undefined,
               }}
             />
           </h1>
@@ -220,8 +220,8 @@ export const CyberpunkTitle: React.FC<CyberpunkTitleProps> = ({
               <span
                 className={`${glitch2026 ? 'font-glitch' : 'font-display'} h-[28px] sm:h-[38px] inline-flex items-center px-2.5 sm:px-3.5 text-sm sm:text-2xl font-black italic leading-none tracking-[0.12em] whitespace-nowrap ${
                   isDawn
-                    ? 'bg-[#0B1520] text-[#00F0FF] border border-[#00F0FF]/55 shadow-[2px_2px_0_#FF2E88,inset_0_0_10px_rgba(0,240,255,0.14)]'
-                    : 'bg-[#0B1520]/90 text-[#00F0FF] border border-[#00F0FF]/45 shadow-[2px_2px_0_rgba(255,46,136,0.75)]'
+                    ? 'bg-[#0B1520] text-[#00F0FF] border border-[#00F0FF]/70 shadow-[2px_2px_0_#FF2E88]'
+                    : 'bg-[#0B1520]/95 text-[#00F0FF] border border-[#00F0FF]/60 shadow-[2px_2px_0_rgba(255,46,136,0.85)]'
                 }`}
                 style={{ transform: 'skewX(-12deg)' }}
               >

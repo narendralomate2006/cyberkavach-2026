@@ -250,10 +250,9 @@
 }
 
 .cyber-btn-ghost {
-  background-color: rgba(8, 12, 18, 0.82);
+  background-color: rgba(8, 12, 18, 0.94);
   color: #00f0ff;
   border: 1px solid rgba(0, 240, 255, 0.55);
-  backdrop-filter: blur(8px);
 }
 
 .cyber-btn-ghost:hover:not(:disabled) {
@@ -265,10 +264,9 @@
 }
 
 .cyber-btn-ghost-yellow {
-  background-color: rgba(8, 12, 18, 0.82);
+  background-color: rgba(8, 12, 18, 0.94);
   color: #fcee0a;
   border: 1px solid rgba(252, 238, 10, 0.55);
-  backdrop-filter: blur(8px);
 }
 
 .cyber-btn-ghost-yellow:hover:not(:disabled) {
@@ -377,8 +375,8 @@
 
 /* Spine pulse on David's jacket */
 @keyframes spinePulse {
-  0%, 100% { opacity: 0.28; filter: blur(10px); }
-  50% { opacity: 0.68; filter: blur(14px); }
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.68; }
 }
 .fx-spine-pulse {
   animation: spinePulse 2.8s ease-in-out infinite;

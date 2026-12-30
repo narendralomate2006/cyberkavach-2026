@@ -27,7 +27,7 @@ uniform float uLensRadiusPx;  // current lens radius in px (0 when disabled)
 uniform float uNightMix;      // 0..1 full night override
 uniform float uIntroTime;     // seconds since opener mount
 uniform float uFxTime;        // continuous seconds for idle loops
-uniform float uPushScale;     // 1.10 -> 1.00
+uniform float uPushScale;     // 1.03 -> 1.00
 uniform float uReducedMotion; // 1.0 if reduced motion or paused
 uniform float uHoverFar;      // 0..1 when hovering far buildings
 

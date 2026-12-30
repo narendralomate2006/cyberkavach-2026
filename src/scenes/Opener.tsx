@@ -92,7 +92,7 @@ export const Opener: React.FC = () => {
   });
   const lensTargetRadiusRef = useRef<number>(180);
   const nightMixTargetRef = useRef<number>(0);
-  const pushScaleRef = useRef<number>(reducedMotion || fxPaused ? 1.0 : 1.1);
+  const pushScaleRef = useRef<number>(reducedMotion || fxPaused ? 1.0 : 1.03);
   const fallbackDavidRef = useRef<HTMLImageElement | null>(null);
 
   // Pause WebGL when Opener is off-screen
@@ -120,7 +120,7 @@ export const Opener: React.FC = () => {
     const titleTimer = window.setTimeout(() => setTitleBuilt(true), 450);
     const hudTimer = window.setTimeout(() => setHudVisible(true), 650);
 
-    const proxy = { s: 1.1 };
+    const proxy = { s: 1.03 };
     const tween = gsap.to(proxy, {
       s: 1.0,
       delay: 0.25,
@@ -129,7 +129,8 @@ export const Opener: React.FC = () => {
       onUpdate: () => {
         pushScaleRef.current = proxy.s;
         if (fallbackDavidRef.current) {
-          fallbackDavidRef.current.style.transform = `scale(${proxy.s.toFixed(4)})`;
+          fallbackDavidRef.current.style.transform =
+            proxy.s > 1.0005 ? `scale(${proxy.s.toFixed(4)})` : '';
         }
       },
     });
@@ -313,13 +314,13 @@ export const Opener: React.FC = () => {
         }`}
       >
         <div className="relative w-full max-w-[96vw] sm:max-w-[780px] lg:max-w-[960px] xl:max-w-[1060px] flex flex-col items-center text-center py-6 px-2 sm:px-4">
-          {/* Subtle dark radial scrim behind centered lockup */}
+          {/* Crisp dark radial scrim strictly behind centered lockup (zero blur) */}
           <div
             aria-hidden="true"
-            className="absolute -inset-x-10 -inset-y-8 -z-10 pointer-events-none"
+            className="absolute -inset-x-6 -inset-y-5 -z-10 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse at center, rgba(5,6,8,0.34) 0%, rgba(5,6,8,0.16) 54%, transparent 82%)',
+                'radial-gradient(ellipse 68% 64% at center, rgba(5,6,8,0.52) 0%, rgba(5,6,8,0.24) 55%, transparent 80%)',
             }}
           />
 
@@ -353,7 +354,7 @@ export const Opener: React.FC = () => {
 
       {/* LAYER 3 (z-30): Compact Bottom Strip (Two clean rows on mobile, single row on desktop) */}
       <div
-        className={`relative z-30 w-full border-t border-white/20 bg-[#050608]/92 backdrop-blur-md transition-all duration-500 ${
+        className={`relative z-30 w-full border-t border-white/20 bg-[#050608]/96 transition-all duration-500 ${
           hudVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0 pointer-events-none'
         }`}
       >
