@@ -92,7 +92,7 @@ export const Opener: React.FC = () => {
   });
   const lensTargetRadiusRef = useRef<number>(180);
   const nightMixTargetRef = useRef<number>(0);
-  const pushScaleRef = useRef<number>(reducedMotion || fxPaused ? 1.0 : 1.03);
+  const pushScaleRef = useRef<number>(reducedMotion || fxPaused ? 1.0 : 1.02);
   const fallbackDavidRef = useRef<HTMLImageElement | null>(null);
 
   // Pause WebGL when Opener is off-screen
@@ -120,7 +120,7 @@ export const Opener: React.FC = () => {
     const titleTimer = window.setTimeout(() => setTitleBuilt(true), 450);
     const hudTimer = window.setTimeout(() => setHudVisible(true), 650);
 
-    const proxy = { s: 1.03 };
+    const proxy = { s: 1.02 };
     const tween = gsap.to(proxy, {
       s: 1.0,
       delay: 0.25,
@@ -266,7 +266,8 @@ export const Opener: React.FC = () => {
           <img
             src="./assets/opener/keyart-opener-poster.jpg"
             alt=""
-            className="w-full h-full object-cover object-[50%_18%] sm:object-[50%_25%]"
+            className="w-full h-full object-cover object-top"
+            style={{ filter: 'contrast(1.06) saturate(1.08)' }}
           />
         )}
         {useWebglLayers ? (
@@ -289,7 +290,8 @@ export const Opener: React.FC = () => {
           <img
             src={dawnLocked ? './assets/opener/keyart-original-2400.png' : './assets/opener/keyart-night-neon-2400.png'}
             alt=""
-            className="w-full h-full object-cover object-[50%_18%] sm:object-[50%_25%]"
+            className="w-full h-full object-cover object-top"
+            style={{ filter: 'contrast(1.06) saturate(1.08)' }}
           />
         ) : (
           <video
@@ -314,13 +316,13 @@ export const Opener: React.FC = () => {
         }`}
       >
         <div className="relative w-full max-w-[96vw] sm:max-w-[780px] lg:max-w-[960px] xl:max-w-[1060px] flex flex-col items-center text-center py-6 px-2 sm:px-4">
-          {/* Crisp dark radial scrim strictly behind centered lockup (zero blur) */}
+          {/* Subtle localized radial scrim strictly behind the centered text block (zero blur) */}
           <div
             aria-hidden="true"
-            className="absolute -inset-x-6 -inset-y-5 -z-10 pointer-events-none"
+            className="absolute -inset-x-4 -inset-y-2 -z-10 pointer-events-none"
             style={{
               background:
-                'radial-gradient(ellipse 68% 64% at center, rgba(5,6,8,0.52) 0%, rgba(5,6,8,0.24) 55%, transparent 80%)',
+                'radial-gradient(ellipse 62% 46% at center, rgba(5,6,8,0.28) 0%, rgba(5,6,8,0.12) 52%, transparent 78%)',
             }}
           />
 
