@@ -327,8 +327,8 @@ export const Opener: React.FC = () => {
             {titleBuilt && (
               <CyberpunkTitle
                 text="CYBERKAVACH"
-                subText="2026"
-                katakana="サイバーカヴァチ • 2026"
+                subText="2027"
+                katakana="サイバーカヴァチ • 2027"
                 editionBadge="PCCOE EDITION"
                 variant="dawn"
                 slamOnMount
