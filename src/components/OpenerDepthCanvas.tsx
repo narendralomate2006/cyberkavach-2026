@@ -27,7 +27,7 @@ uniform float uLensRadiusPx;  // current lens radius in px (0 when disabled)
 uniform float uNightMix;      // 0..1 full night override
 uniform float uIntroTime;     // seconds since opener mount
 uniform float uFxTime;        // continuous seconds for idle loops
-uniform float uPushScale;     // 1.02 -> 1.00
+uniform float uPushScale;     // 1.10 -> 1.00
 uniform float uReducedMotion; // 1.0 if reduced motion or paused
 uniform float uHoverFar;      // 0..1 when hovering far buildings
 
@@ -102,8 +102,8 @@ void main() {
 
   vec2 texel = 1.0 / uTexSize;
   float edgeDist = length(vUv - 0.5);
-  // Crisp edge sharpen (stronger on David/foreground, clean on skyline) with zero blur or RGB split
-  float sharpenAmt = mix(0.22, 0.36, charMask);
+  // Crisp edge sharpen (stronger on David/foreground, light on skyline) with zero blur or RGB split
+  float sharpenAmt = mix(0.18, 0.30, charMask);
 
   // Item 1 (0.9s - 1.3s): Base scene (Night Neon) neon-tube power-on (2 quick dips, <= 3 flashes/s)
   float baseGain = 1.0;
@@ -227,13 +227,8 @@ void main() {
     baseCol += vec3(1.0, 0.65, 0.18) * leak * 0.32;
   }
 
-  // Gentle crisp contrast (1.06) + saturation (1.08) tuning to make anime linework pop
-  baseCol = (baseCol - 0.5) * 1.06 + 0.5;
-  float luma = dot(clamp(baseCol, 0.0, 1.0), vec3(0.2126, 0.7152, 0.0722));
-  baseCol = mix(vec3(luma), baseCol, 1.08);
-
-  // Subtle edge vignette only (never darkens David's face, jacket, or spine)
-  float vig = 1.0 - smoothstep(0.75, 1.38, edgeDist) * 0.14;
+  // Gentle edge vignette only (zero film grain so anime line art stays razor-sharp)
+  float vig = 1.0 - smoothstep(0.62, 1.30, edgeDist) * 0.22;
   baseCol *= vig;
 
   gl_FragColor = vec4(clamp(baseCol, 0.0, 1.0), 1.0);

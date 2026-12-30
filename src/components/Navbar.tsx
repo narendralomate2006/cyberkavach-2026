@@ -50,7 +50,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/15 bg-[#050608]/96">
+    <header className="sticky top-0 z-50 w-full border-b border-white/15 bg-[#050608]/90 backdrop-blur-md">
       <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
         {/* Brand: OWASP PCCOE logo lockup */}
         <a
