@@ -102,8 +102,8 @@ void main() {
 
   vec2 texel = 1.0 / uTexSize;
   float edgeDist = length(vUv - 0.5);
-  // Crisp edge sharpen (stronger on David/foreground, light on skyline) with zero blur or RGB split
-  float sharpenAmt = mix(0.18, 0.30, charMask);
+  // Subtle sharpen (keep crisp anime line art sharp without ringing/halos)
+  float sharpenAmt = mix(0.06, 0.12, charMask);
 
   // Item 1 (0.9s - 1.3s): Base scene (Night Neon) neon-tube power-on (2 quick dips, <= 3 flashes/s)
   float baseGain = 1.0;
@@ -292,8 +292,8 @@ const OpenerQuad: React.FC<OpenerCanvasSceneProps> = ({
   const [dawnTex, nightTex, depthTex, charMaskTex, spineMaskTex, towerMaskTex] = useLoader(
     THREE.TextureLoader,
     [
-      './assets/opener/keyart-original-2400.png',
-      './assets/opener/keyart-night-neon-2400.png',
+      './assets/opener/keyart-original-sharp.jpg',
+      './assets/opener/keyart-night-neon-sharp.jpg',
       './assets/opener/keyart-depth.png',
       './assets/opener/keyart-character-mask.png',
       './assets/opener/keyart-spine-leds-mask.png',
@@ -311,14 +311,20 @@ const OpenerQuad: React.FC<OpenerCanvasSceneProps> = ({
 
   useEffect(() => {
     const maxAniso = gl.capabilities.getMaxAnisotropy();
-    [dawnTex, nightTex, towerCanvasTex].forEach((t) => {
+    [dawnTex, nightTex].forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.generateMipmaps = true;
-      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
       t.magFilter = THREE.LinearFilter;
       t.anisotropy = maxAniso;
       t.needsUpdate = true;
     });
+    towerCanvasTex.colorSpace = THREE.SRGBColorSpace;
+    towerCanvasTex.generateMipmaps = true;
+    towerCanvasTex.minFilter = THREE.LinearMipmapLinearFilter;
+    towerCanvasTex.magFilter = THREE.LinearFilter;
+    towerCanvasTex.anisotropy = maxAniso;
+    towerCanvasTex.needsUpdate = true;
     [depthTex, charMaskTex, spineMaskTex, towerMaskTex].forEach((t) => {
       t.generateMipmaps = true;
       t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -326,6 +332,12 @@ const OpenerQuad: React.FC<OpenerCanvasSceneProps> = ({
       t.anisotropy = maxAniso;
       t.needsUpdate = true;
     });
+    if (matRef.current && dawnTex.image) {
+      const img = dawnTex.image as HTMLImageElement;
+      if (img.width > 0 && img.height > 0) {
+        matRef.current.uniforms.uTexSize.value.set(img.width, img.height);
+      }
+    }
   }, [gl, dawnTex, nightTex, depthTex, charMaskTex, spineMaskTex, towerMaskTex, towerCanvasTex]);
 
   useEffect(() => {
@@ -354,7 +366,7 @@ const OpenerQuad: React.FC<OpenerCanvasSceneProps> = ({
       uTowerMask: { value: towerMaskTex },
       uTowerScreenTex: { value: towerCanvasTex },
       uResolution: { value: new THREE.Vector2(size.width, size.height) },
-      uTexSize: { value: new THREE.Vector2(2400, 1350) },
+      uTexSize: { value: new THREE.Vector2(2000, 1125) },
       uPointer: { value: new THREE.Vector2(0, 0) },
       uLensCenterPx: { value: new THREE.Vector2(size.width * 0.5, size.height * 0.45) },
       uLensRadiusPx: { value: 180 },

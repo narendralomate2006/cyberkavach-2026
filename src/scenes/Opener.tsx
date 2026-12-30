@@ -286,7 +286,7 @@ export const Opener: React.FC = () => {
           </Suspense>
         ) : reducedMotion ? (
           <img
-            src={dawnLocked ? './assets/opener/keyart-original-2400.png' : './assets/opener/keyart-night-neon-2400.png'}
+            src={dawnLocked ? './assets/opener/keyart-original-sharp.jpg' : './assets/opener/keyart-night-neon-sharp.jpg'}
             alt=""
             className="w-full h-full object-cover object-[50%_18%] sm:object-[50%_25%]"
           />
